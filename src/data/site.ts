@@ -77,14 +77,11 @@ export const COMPANY = {
   email: 'iletisim@aksanplastik.com',
 
   /**
-   * WhatsApp hattı — uluslararası biçimde, yalnızca rakam (ör. 905XXXXXXXXX).
-   *
-   * DOĞRULANACAK: firmadan alınacak. Boş kaldığı sürece sağ alttaki WhatsApp
-   * butonu sabit hattı kullanıyor (aşağıdaki `whatsappNumarasi`). Sabit hatta
-   * WhatsApp Business tanımlı değilse o buton boşa çalışır — numara gelene
-   * kadar site YAYINA ÇIKMAMALI ya da buton kapatılmalı.
+   * WhatsApp hattı (firmadan alındı). Uluslararası biçimde tutuluyor;
+   * `whatsappNumarasi` wa.me için rakam dışını temizliyor.
    */
-  whatsapp: '',
+  whatsapp: '+905367054812',
+  whatsappDisplay: '0536 705 48 12',
 
   /**
    * Google Haritalar'daki gerçek işletme kaydı (firmadan alındı).
@@ -124,9 +121,10 @@ export function absoluteUrl(path: string): string {
 /**
  * WhatsApp bağlantısı — tek kaynak.
  *
- * Numara `COMPANY.whatsapp` boşken sabit hatta düşüyor; ikisi de tek yerden
- * okunduğu için numara girildiğinde site genelinde tek hamlede değişiyor.
+ * Numara tek yerden okunuyor; değişirse site genelinde tek hamlede değişiyor.
  * Rakam dışındaki her karakter temizleniyor: wa.me yalnızca rakam kabul ediyor.
+ * `COMPANY.whatsapp` boş kalırsa sabit hatta düşüyor — o durum artık yok ama
+ * güvenlik ağı olarak duruyor (numara yanlışlıkla silinirse buton kırılmasın).
  */
 export const WHATSAPP_HAZIR = COMPANY.whatsapp.trim().length > 0;
 
