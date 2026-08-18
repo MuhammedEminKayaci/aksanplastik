@@ -76,7 +76,14 @@ export const COMPANY = {
   fax: '+902126559923',
   email: 'iletisim@aksanplastik.com',
 
-  // DOĞRULANACAK: firmadan alınacak.
+  /**
+   * WhatsApp hattı — uluslararası biçimde, yalnızca rakam (ör. 905XXXXXXXXX).
+   *
+   * DOĞRULANACAK: firmadan alınacak. Boş kaldığı sürece sağ alttaki WhatsApp
+   * butonu sabit hattı kullanıyor (aşağıdaki `whatsappNumarasi`). Sabit hatta
+   * WhatsApp Business tanımlı değilse o buton boşa çalışır — numara gelene
+   * kadar site YAYINA ÇIKMAMALI ya da buton kapatılmalı.
+   */
   whatsapp: '',
 
   /**
@@ -113,3 +120,19 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 export function absoluteUrl(path: string): string {
   return new URL(path, SITE_URL).href;
 }
+
+/**
+ * WhatsApp bağlantısı — tek kaynak.
+ *
+ * Numara `COMPANY.whatsapp` boşken sabit hatta düşüyor; ikisi de tek yerden
+ * okunduğu için numara girildiğinde site genelinde tek hamlede değişiyor.
+ * Rakam dışındaki her karakter temizleniyor: wa.me yalnızca rakam kabul ediyor.
+ */
+export const WHATSAPP_HAZIR = COMPANY.whatsapp.trim().length > 0;
+
+export const whatsappNumarasi = (COMPANY.whatsapp || COMPANY.phone).replace(/\D/g, '');
+
+/** Sohbet açılırken kutuya düşen ilk mesaj — kullanıcı yazmadan konu belli. */
+export const whatsappBaglantisi = (
+  mesaj = 'Merhaba, ambalaj için teklif almak istiyorum.'
+) => `https://wa.me/${whatsappNumarasi}?text=${encodeURIComponent(mesaj)}`;

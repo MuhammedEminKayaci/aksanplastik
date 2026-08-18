@@ -1,0 +1,170 @@
+---
+/**
+ * Sağ alt köşedeki sabit iletişim butonları — WhatsApp ve hızlı arama.
+ *
+ * NEDEN İKİSİ BİRDEN
+ * Bu işte teklif iki kanaldan geliyor: yazmayı tercih eden WhatsApp'a,
+ * konuşmayı tercih eden telefona gidiyor. Sayfanın neresinde olursa olsun
+ * ikisi de bir dokunuş uzakta duruyor — ürün sayfasının ortasında karar veren
+ * kişi başa dönüp buton aramıyor.
+ *
+ * RENKLER
+ * WhatsApp kendi yeşiliyle: o yeşil dünyada tanınan bir işaret, laciverte
+ * boyamak tanınırlığı düşürür. Arama butonu lacivert — kırmızı sitede yalnızca
+ * "Teklif Al" ve aktif durum için ayrılmış, üçüncü bir kırmızı daireyle o
+ * ayrıcalık dağılır.
+ *
+ * KATMAN
+ * z-index 40: yapışkan header'ın (50) altında, sayfa içeriğinin üstünde.
+ * Mobil menü (200) ve arama katmanı (300) açıkken bu butonlar onların
+ * altında kalıyor, üstlerine binmiyor.
+ *
+ * JS YOK. İkisi de düz bağlantı; telefon `tel:`, WhatsApp `wa.me`.
+ */
+import { COMPANY, WHATSAPP_HAZIR, whatsappBaglantisi } from '../../data/site';
+
+/*
+ * DOĞRULANACAK — WhatsApp numarası firmadan gelmedi. Numara boşken bağlantı
+ * sabit hatta düşüyor; sabit hatta WhatsApp Business tanımlı değilse buton
+ * boşa çalışır. Yayın öncesi kontrol listesinde bu madde var.
+ */
+const whatsappUrl = whatsappBaglantisi();
+---
+
+<div class="hizli" role="complementary" aria-label="Hızlı iletişim">
+  <a
+    class="hizli__dugme hizli__dugme--wa"
+    href={whatsappUrl}
+    target="_blank"
+    rel="noopener"
+    data-whatsapp-hazir={WHATSAPP_HAZIR ? 'evet' : 'hayir'}
+  >
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.86 1.21 3.06c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35Z" />
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.86 9.86 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23a8.18 8.18 0 0 1 5.82 2.42 8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.24 8.23Z" />
+    </svg>
+    <span class="hizli__etiket">WhatsApp</span>
+    <span class="visually-hidden">— yeni sekmede açılır</span>
+  </a>
+
+  <a class="hizli__dugme hizli__dugme--tel" href={`tel:${COMPANY.phone}`}>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6.3 3.5h2.2l1.6 4-1.9 1.4a12.6 12.6 0 0 0 5.9 5.9l1.4-1.9 4 1.6v2.2a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.3 5.7a2 2 0 0 1 2-2.2Z"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linejoin="round"
+      />
+    </svg>
+    <span class="hizli__etiket">{COMPANY.phoneDisplay}</span>
+  </a>
+</div>
+
+<style>
+  .hizli {
+    position: fixed;
+    right: var(--space-5);
+    /* iPhone'da alt çubuğun altında kalmasın. */
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    align-items: flex-end;
+  }
+
+  /*
+    Kapalı hâlde tam daire, açılınca hap biçimi.
+    Simge mutlak konumlu ve dairenin ortasında: akış içinde bırakılırsa
+    etiketin ilk harfi 56px'lik kırpmadan sızıyor ve daire "yamuk" görünüyordu.
+  */
+  .hizli__dugme {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    width: 56px;
+    padding-left: 56px;
+    padding-right: 0;
+    border-radius: var(--radius-full);
+    color: var(--color-ink-invert);
+    text-decoration: none;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    transition:
+      width var(--duration-base) var(--ease-out),
+      padding-right var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease);
+  }
+
+  .hizli__dugme svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 56px;
+    height: 56px;
+    padding: 15px;
+  }
+
+  .hizli__etiket {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease);
+  }
+
+  .hizli__dugme--wa { background: #1da851; }
+  .hizli__dugme--wa:hover,
+  .hizli__dugme--wa:focus-visible { background: #17833f; }
+
+  .hizli__dugme--tel { background: var(--navy-900); }
+  .hizli__dugme--tel:hover,
+  .hizli__dugme--tel:focus-visible { background: var(--navy-800); }
+
+  /* Fare olan cihazda üzerine gelince etiket açılıyor. Dokunmatikte hover
+     yok, o yüzden orada daire olarak kalıyor — parmakla yanlışlıkla açılıp
+     ekranı kaplamıyor. */
+  @media (hover: hover) {
+    .hizli__dugme:hover,
+    .hizli__dugme:focus-visible {
+      width: auto;
+      padding-right: var(--space-5);
+    }
+
+    .hizli__dugme:hover .hizli__etiket,
+    .hizli__dugme:focus-visible .hizli__etiket { opacity: 1; }
+  }
+
+  .hizli__dugme:focus-visible {
+    outline: 2px solid var(--color-ink-invert);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 640px) {
+    .hizli {
+      right: var(--space-4);
+      bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+      gap: var(--space-2);
+    }
+
+    /* Telefonda 52px: dokunma hedefinin (44px) üstünde ama ekranı yemiyor. */
+    .hizli__dugme {
+      height: 52px;
+      width: 52px;
+      padding-left: 52px;
+    }
+
+    .hizli__dugme svg { width: 52px; height: 52px; padding: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hizli__dugme,
+    .hizli__etiket { transition: none; }
+  }
+
+  @media print {
+    .hizli { display: none; }
+  }
+</style>
