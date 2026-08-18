@@ -1,0 +1,241 @@
+---
+/**
+ * Mobil çekmece.
+ *
+ * Ambalaj alıcısının önemli kısmı telefondan arıyor ve Google mobil sürümü
+ * indeksliyor — bu yüzden çekmece masaüstü menünün kırpılmış hâli değil,
+ * tam kapsamı taşıyor: bütün ürünler burada da erişilebilir olmalı ki
+ * mobil sürümde iç linkleme zayıflamasın.
+ */
+import { MAIN_NAV, CATEGORIES } from '../../data/navigation';
+import { COMPANY } from '../../data/site';
+
+const simpleItems = MAIN_NAV.filter((i) => !i.mega);
+---
+
+<div class="drawer" id="mobile-menu" data-drawer hidden>
+  <div class="drawer__scrim" data-drawer-close></div>
+
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Menü">
+    <div class="drawer__head">
+      <span class="drawer__title">Menü</span>
+      <button class="drawer__close" type="button" data-drawer-close aria-label="Menüyü kapat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer__body">
+      <a class="btn btn--accent drawer__cta" href="/tr/iletisim/">Teklif Al</a>
+
+      <p class="drawer__label">Ürünler</p>
+      <ul class="drawer__cats">
+        {CATEGORIES.map((cat) => (
+          <li>
+            <a class="drawer__cat" href={cat.href}>{cat.name}</a>
+            {cat.products.length > 1 && (
+              <ul class="drawer__products">
+                {cat.products.map((p) => (
+                  <li><a href={p.href}>{p.name}</a></li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <p class="drawer__label">Kurumsal</p>
+      <ul class="drawer__links">
+        {simpleItems.map((item) =>
+          item.children?.length ? (
+            item.children.map((c) => <li><a href={c.href}>{c.name}</a></li>)
+          ) : (
+            <li><a href={item.href}>{item.name}</a></li>
+          )
+        )}
+      </ul>
+
+      <div class="drawer__contact">
+        <a class="drawer__phone" href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a>
+        <a class="drawer__mail" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        <p class="drawer__addr">{COMPANY.address.street}<br />{COMPANY.address.district}, {COMPANY.address.city}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+  }
+
+  .drawer[hidden] { display: none; }
+
+  .drawer__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(22 22 46 / 0.45);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease);
+  }
+
+  /* Masaüstündeki mega menü ile aynı rol, aynı renk: mobilde beyaz kalsaydı
+     menü başka bir siteden gelmiş gibi durur. */
+  .drawer__panel {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: min(420px, 88vw);
+    display: flex;
+    flex-direction: column;
+    background: var(--navy-900);
+    border-left: var(--cut-edge) solid var(--red-500);
+    transform: translateX(100%);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  :global(.drawer.is-open) .drawer__scrim { opacity: 1; }
+  :global(.drawer.is-open) .drawer__panel { transform: none; }
+
+  .drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--rule-on-dark);
+    flex-shrink: 0;
+  }
+
+  .drawer__title {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--navy-300);
+  }
+
+  .drawer__close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: none;
+    border: 1px solid var(--rule-on-dark);
+    border-radius: var(--radius-md);
+    color: var(--navy-200);
+    transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  }
+
+  .drawer__close:hover {
+    border-color: var(--color-ink-invert);
+    color: var(--color-ink-invert);
+  }
+
+  .drawer__body {
+    padding: var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex: 1;
+  }
+
+  .drawer__cta {
+    display: block;
+    text-align: center;
+    margin-bottom: var(--space-6);
+  }
+
+  .drawer__label {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--navy-300);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--rule-on-dark);
+    margin-bottom: var(--space-3);
+  }
+
+  .drawer__cats,
+  .drawer__products,
+  .drawer__links {
+    list-style: none;
+    margin: 0 0 var(--space-6);
+    padding: 0;
+  }
+
+  .drawer__products { margin: 0 0 var(--space-4); }
+
+  .drawer__cat {
+    display: block;
+    padding-block: var(--space-3);
+    font-family: var(--font-display);
+    font-weight: var(--weight-semibold);
+    color: var(--color-ink-invert);
+    text-decoration: none;
+    min-height: auto;
+  }
+
+  /* padding-block space-3: 14px metinle birlikte satır yüksekliği 44px'i
+     geçsin. space-2 ile ~39px kalıyordu, dokunma hedefi sınırının altı. */
+  .drawer__products a,
+  .drawer__links a {
+    display: block;
+    padding-block: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--navy-200);
+    text-decoration: none;
+    min-height: auto;
+  }
+
+  .drawer__products {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 1px solid var(--rule-on-dark);
+  }
+
+  .drawer__links a {
+    padding-block: var(--space-3);
+    font-size: var(--text-base);
+    color: var(--color-ink-invert);
+  }
+
+  .drawer__contact {
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-on-dark);
+  }
+
+  /* Mobilde dokun-ara ve dokun-yaz hedefleri — 44px sınırının altına inmemeli. */
+  .drawer__phone {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-invert);
+    text-decoration: none;
+  }
+
+  .drawer__mail {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--navy-200);
+  }
+
+  .drawer__addr {
+    font-size: var(--text-sm);
+    color: var(--navy-300);
+  }
+
+  @media (min-width: 861px) {
+    .drawer { display: none; }
+  }
+</style>

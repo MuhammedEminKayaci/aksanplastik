@@ -1,0 +1,86 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { COMPANY } from '../../data/site';
+---
+
+<LegalLayout
+  title="Çerez Politikası"
+  seoTitle="Çerez Politikası | Aksan Ambalaj"
+  description="Aksan Plastik Ambalaj web sitesinde kullanılan çerezler, hangi amaçla kullanıldıkları ve tarayıcınızdan nasıl yönetebileceğiniz hakkında bilgi."
+  guncelleme="13 Ağustos 2026"
+>
+  <p>
+    Bu politika, {COMPANY.legalName} web sitesinde çerezlerin (cookies) nasıl
+    kullanıldığını açıklar.
+  </p>
+
+  <h2>1. Çerez Nedir?</h2>
+  <p>
+    Çerez, bir web sitesini ziyaret ettiğinizde tarayıcınıza kaydedilen küçük bir
+    metin dosyasıdır. Sitenin çalışmasını sağlamak, tercihlerinizi hatırlamak veya
+    ziyaret istatistiklerini ölçmek için kullanılır.
+  </p>
+
+  <h2>2. Kullandığımız Çerez Türleri</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Tür</th>
+        <th>Amaç</th>
+        <th>Süre</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Zorunlu çerezler</td>
+        <td>Sitenin temel işlevlerinin çalışması, güvenliğin sağlanması. Bu çerezler olmadan site düzgün çalışmaz.</td>
+        <td>Oturum süresi</td>
+      </tr>
+      <tr>
+        <td>Performans / analitik çerezler</td>
+        <td>Hangi sayfaların ne kadar ziyaret edildiğinin anonim olarak ölçülmesi; sitenin geliştirilmesi.</td>
+        <td>DOĞRULANACAK</td>
+      </tr>
+      <tr>
+        <td>Üçüncü taraf: Google Haritalar</td>
+        <td>
+          İletişim sayfamızdaki gömülü harita Google tarafından sağlanır. Harita
+          yüklendiğinde Google kendi çerezlerini kullanabilir. Bu çerezler Google'ın
+          kendi politikalarına tabidir.
+        </td>
+        <td>Google tarafından belirlenir</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <em>
+      DOĞRULANACAK: Analitik aracı (ör. Google Analytics) kurulduğunda kullandığı
+      çerezlerin adları, amaçları ve süreleri bu tabloya tek tek eklenmelidir.
+      Reklam veya hedefleme çerezi kullanılmıyorsa bu durum açıkça belirtilmelidir.
+    </em>
+  </p>
+
+  <h2>3. Çerezleri Nasıl Yönetebilirsiniz?</h2>
+  <p>
+    Tarayıcı ayarlarınızdan çerezleri silebilir veya engelleyebilirsiniz. Zorunlu
+    çerezlerin engellenmesi hâlinde sitenin bazı bölümleri düzgün çalışmayabilir.
+  </p>
+  <ul>
+    <li><strong>Chrome:</strong> Ayarlar → Gizlilik ve güvenlik → Üçüncü taraf çerezleri</li>
+    <li><strong>Safari:</strong> Ayarlar → Gizlilik → Çerezleri yönet</li>
+    <li><strong>Firefox:</strong> Ayarlar → Gizlilik ve Güvenlik → Çerezler ve Site Verileri</li>
+    <li><strong>Edge:</strong> Ayarlar → Çerezler ve site izinleri</li>
+  </ul>
+
+  <h2>4. Kişisel Verilerin Korunması</h2>
+  <p>
+    Çerezler aracılığıyla işlenen kişisel veriler hakkında ayrıntılı bilgi için
+    <a href="/tr/kvkk-aydinlatma-metni/">KVKK Aydınlatma Metni</a> ve
+    <a href="/tr/gizlilik-politikasi/">Gizlilik Politikası</a> sayfalarımıza bakınız.
+  </p>
+
+  <h2>5. İletişim</h2>
+  <p>
+    Sorularınız için: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+  </p>
+</LegalLayout>

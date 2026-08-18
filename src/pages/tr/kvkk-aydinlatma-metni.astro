@@ -1,0 +1,119 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { COMPANY } from '../../data/site';
+
+const adres = `${COMPANY.address.street}, ${COMPANY.address.district}/${COMPANY.address.city}`;
+---
+
+<LegalLayout
+  title="KVKK Aydınlatma Metni"
+  seoTitle="KVKK Aydınlatma Metni | Aksan Ambalaj"
+  description="Aksan Plastik Ambalaj kişisel verilerin korunması aydınlatma metni. Hangi veriler, hangi amaçla işleniyor, kimlere aktarılıyor ve ilgili kişi hakları."
+  guncelleme="13 Ağustos 2026"
+>
+  <p>
+    6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, veri sorumlusu
+    sıfatıyla {COMPANY.legalName} tarafından kişisel verilerinizin nasıl işlendiği
+    hakkında sizi bilgilendirmek isteriz.
+  </p>
+
+  <h2>1. Veri Sorumlusu</h2>
+  <table>
+    <tbody>
+      <tr><th>Unvan</th><td>{COMPANY.legalName}</td></tr>
+      <tr><th>Adres</th><td>{adres}</td></tr>
+      <tr><th>Telefon</th><td>{COMPANY.phoneDisplay}</td></tr>
+      <tr><th>E-posta</th><td>{COMPANY.email}</td></tr>
+      <tr><th>Mersis / Vergi No</th><td>DOĞRULANACAK</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. İşlenen Kişisel Veriler</h2>
+  <p>Web sitemiz üzerinden bizimle iletişime geçmeniz hâlinde aşağıdaki veriler işlenir:</p>
+  <ul>
+    <li><strong>Kimlik verisi:</strong> ad, soyad</li>
+    <li><strong>İletişim verisi:</strong> e-posta adresi, telefon numarası, firma adı</li>
+    <li><strong>Talep içeriği:</strong> mesajınızda ilettiğiniz ürün, ölçü, adet ve diğer bilgiler</li>
+    <li><strong>İşlem güvenliği verisi:</strong> IP adresi, tarayıcı bilgisi, ziyaret kayıtları</li>
+  </ul>
+
+  <h2>3. İşleme Amaçları</h2>
+  <ul>
+    <li>Teklif ve bilgi taleplerinizin karşılanması</li>
+    <li>Sözleşme öncesi görüşmelerin ve sipariş süreçlerinin yürütülmesi</li>
+    <li>Mal ve hizmet satış ile satış sonrası destek süreçlerinin yürütülmesi</li>
+    <li>İletişim faaliyetlerinin yürütülmesi</li>
+    <li>Yetkili kurum ve kuruluşlara bilgi verilmesi ile hukuki yükümlülüklerin yerine getirilmesi</li>
+    <li>Web sitesinin güvenliğinin ve işleyişinin sağlanması</li>
+  </ul>
+
+  <h2>4. Hukuki Sebepler</h2>
+  <p>Kişisel verileriniz KVKK madde 5 kapsamında aşağıdaki hukuki sebeplere dayanılarak işlenir:</p>
+  <ul>
+    <li>Bir sözleşmenin kurulması veya ifasıyla doğrudan doğruya ilgili olması (m.5/2-c)</li>
+    <li>Veri sorumlusunun hukuki yükümlülüğünü yerine getirmesi (m.5/2-ç)</li>
+    <li>İlgili kişinin temel hak ve özgürlüklerine zarar vermemek kaydıyla meşru menfaat (m.5/2-f)</li>
+    <li>Bunların dışında kalan hâllerde açık rızanız (m.5/1)</li>
+  </ul>
+
+  <h2>5. Toplama Yöntemi</h2>
+  <p>
+    Kişisel verileriniz; web sitesindeki iletişim ve teklif formları, e-posta, telefon
+    ve WhatsApp gibi elektronik kanallar ile sözlü ve yazılı olarak otomatik ve
+    kısmen otomatik yollarla toplanmaktadır.
+  </p>
+
+  <h2>6. Aktarım</h2>
+  <p>
+    Kişisel verileriniz; yalnızca yukarıda sayılan amaçların gerçekleştirilmesi için
+    gerekli olduğu ölçüde, KVKK madde 8 ve 9'a uygun şekilde aşağıdaki taraflarla
+    paylaşılabilir:
+  </p>
+  <ul>
+    <li>Barındırma, e-posta ve bilişim hizmeti sağlayıcılarımız</li>
+    <li>Kargo ve lojistik firmaları (numune/sevkiyat süreçlerinde)</li>
+    <li>Mali müşavir, denetim ve hukuk danışmanlarımız</li>
+    <li>Yasal olarak yetkili kamu kurum ve kuruluşları</li>
+  </ul>
+  <p>
+    Yurt dışına aktarım yapılması hâlinde KVKK madde 9 hükümleri uygulanır.
+    <em>DOĞRULANACAK: kullanılan hizmet sağlayıcıların sunucu konumları netleştirilmeli.</em>
+  </p>
+
+  <h2>7. Saklama Süresi</h2>
+  <p>
+    Kişisel verileriniz, işlendikleri amaç için gerekli olan süre boyunca ve ilgili
+    mevzuatta öngörülen zamanaşımı süreleri kadar saklanır. Sürenin sona ermesinin
+    ardından silinir, yok edilir veya anonim hâle getirilir.
+  </p>
+
+  <h2>8. İlgili Kişi Olarak Haklarınız</h2>
+  <p>KVKK madde 11 uyarınca veri sorumlusuna başvurarak şu haklara sahipsiniz:</p>
+  <ul>
+    <li>Kişisel verinizin işlenip işlenmediğini öğrenme</li>
+    <li>İşlenmişse buna ilişkin bilgi talep etme</li>
+    <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme</li>
+    <li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme</li>
+    <li>Eksik veya yanlış işlenmişse düzeltilmesini isteme</li>
+    <li>Kanundaki şartlar çerçevesinde silinmesini veya yok edilmesini isteme</li>
+    <li>Düzeltme, silme ve yok etme işlemlerinin aktarıldığı üçüncü kişilere bildirilmesini isteme</li>
+    <li>Münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhinize bir sonuç çıkmasına itiraz etme</li>
+    <li>Kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+  </ul>
+
+  <h2>9. Başvuru Yöntemi</h2>
+  <p>
+    Haklarınıza ilişkin taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları
+    Hakkında Tebliğ'e uygun olarak aşağıdaki yollarla iletebilirsiniz:
+  </p>
+  <ul>
+    <li>Yazılı olarak, kimliğinizi tevsik edici belgelerle birlikte: {adres}</li>
+    <li>Kayıtlı elektronik posta (KEP) adresi üzerinden: <em>DOĞRULANACAK</em></li>
+    <li>Sistemimizde kayıtlı e-posta adresinizden: {COMPANY.email}</li>
+  </ul>
+  <p>
+    Başvurularınız, talebin niteliğine göre en kısa sürede ve en geç otuz gün içinde
+    ücretsiz olarak sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde
+    Kişisel Verileri Koruma Kurulu tarafından belirlenen tarifedeki ücret alınabilir.
+  </p>
+</LegalLayout>

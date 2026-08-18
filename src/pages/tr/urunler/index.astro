@@ -1,0 +1,183 @@
+---
+/**
+ * Ürünler hub'ı — /tr/urunler/
+ *
+ * Bu sayfanın işi kategorileri dağıtmak, kendi başına bir ürün anlatmak
+ * değil. Ana sayfadan, menüden ve eski sitedeki /urunlerimiz.htm'den
+ * yönlenen trafiğin ilk durağı.
+ *
+ * Kategoriler navigation.ts'ten geliyor — ürün ağacının tek kaynağı orası.
+ * Alt ürünleri olan kategorilerde ürün adları da listeleniyor: sayfa hem
+ * kategorilere hem ürünlere link vererek derinlik dağıtıyor.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import UrunKarti from '../../../components/urun/UrunKarti.astro';
+import { CATEGORIES } from '../../../data/navigation';
+import { COMPANY } from '../../../data/site';
+import { breadcrumb } from '../../../lib/schema';
+
+const crumbs = breadcrumb([
+  { name: 'Ana Sayfa', path: '/tr/' },
+  { name: 'Ürünler', path: '/tr/urunler/' },
+]);
+
+const urunSayisi = CATEGORIES.reduce((t, k) => t + Math.max(1, k.products.length), 0);
+---
+
+<BaseLayout
+  title="Ürünler"
+  description={`Poşet, kargo poşeti, gıda ambalajı, şrink naylon, konfeksiyon torbası ve çöp torbası. ${COMPANY.address.district}, ${COMPANY.address.city}'daki kendi tesisimizde baskılı ve baskısız üretim.`}
+  schema={crumbs}
+>
+  <header class="hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="Sayfa yolu">
+        <a href="/tr/">Ana Sayfa</a>
+        <span aria-hidden="true">/</span>
+        <span>Ürünler</span>
+      </nav>
+
+      <h1>Ürünler</h1>
+
+      <p class="hero__lead">
+        {CATEGORIES.length} grupta {urunSayisi} ürün. Ölçü, kalınlık ve baskı
+        siparişe göre belirleniyor; listede göremediğiniz bir ambalaj için de
+        ölçü verip teklif isteyebilirsiniz.
+      </p>
+    </div>
+  </header>
+
+  <section class="section" aria-label="Ürün grupları">
+    <div class="container">
+      <ul class="kartlar">
+        {
+          CATEGORIES.map((k, i) => (
+            <UrunKarti
+              ad={k.name}
+              href={k.href}
+              not={k.blurb}
+              sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 300px"
+              oncelikli={i < 4}
+            />
+          ))
+        }
+      </ul>
+
+      {/* Ürün adları ayrı bir listede: kartlar fotoğrafla konuşuyor, bu blok
+          arama motoruna ve ne aradığını bilen kullanıcıya doğrudan yol
+          veriyor. */}
+      <div class="tumu">
+        <h2 class="tumu__baslik">Bütün ürünler</h2>
+        <ul class="tumu__liste">
+          {
+            CATEGORIES.map((k) => (
+              <li>
+                <a class="tumu__grup" href={k.href}>{k.name}</a>
+                {k.products.length > 0 && (
+                  <ul>
+                    {k.products.map((u) => (
+                      <li><a href={u.href}>{u.name}</a></li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { padding-block: var(--space-7) var(--space-8); }
+  .section { padding-block: 0 var(--space-8); }
+
+  .crumbs {
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-6);
+  }
+
+  .crumbs a { color: var(--color-structure); text-decoration: none; min-height: auto; }
+  .crumbs a:hover { text-decoration: underline; }
+
+  .hero h1 {
+    font-size: var(--text-4xl);
+    letter-spacing: -0.03em;
+    margin-bottom: var(--space-4);
+  }
+
+  .hero__lead {
+    max-width: 62ch;
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  .kartlar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tumu {
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: var(--cut-edge) solid var(--navy-900);
+  }
+
+  .tumu__baslik {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-5);
+  }
+
+  .tumu__liste {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tumu__liste ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+
+  .tumu__grup {
+    display: block;
+    padding-bottom: var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .tumu__grup:hover { color: var(--color-accent); }
+
+  .tumu__liste ul a {
+    display: block;
+    padding-block: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    min-height: auto;
+  }
+
+  .tumu__liste ul a:hover { color: var(--color-accent); text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: var(--text-3xl); }
+    .hero__lead { font-size: var(--text-base); }
+  }
+</style>

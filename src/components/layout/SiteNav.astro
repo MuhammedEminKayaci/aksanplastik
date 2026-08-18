@@ -1,0 +1,501 @@
+---
+/**
+ * Ana menü — sitenin hem en çok iş yapan hem taşıyıcı kütlesi olan parçası.
+ *
+ * Neden lacivert: üç kat da beyaz olunca header "kurumsal" değil "şablon"
+ * gibi duruyordu. Kurumsal his boşluktan değil kütleden geliyor. Koyu şerit
+ * beyaz marka platosunu (logo katı) çerçeveliyor ve sayfa kayınca tepede
+ * kalan şey belirsiz bir beyaz çizgi değil, kararlı bir bant oluyor.
+ *
+ * Neden dikey çizgiler: menü öğelerini boşlukla değil çizgiyle ayırmak
+ * bilgiye "kayıtlı" bir hava veriyor — şartname tablosu dili. Aynı dil
+ * üst şeritte, teknik tablolarda ve mega menü sütunlarında tekrar ediyor.
+ *
+ * İMZA — "kesik kenar": logodaki işaret uçtan görünen bir rulo, sarmalı
+ * kesen dik bir kenarı var. Panel açılırken solmuyor, üstten aşağı çözülüyor
+ * (clip-path) ve kırmızı kesik kenar önden gidiyor.
+ */
+import { MAIN_NAV, CATEGORIES } from '../../data/navigation';
+
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/tr/' ? currentPath === '/tr/' : currentPath.startsWith(href);
+
+/** Tetikleyici ile panelin aynı id'yi kullanması aria-controls için şart. */
+const panelId = (name: string) =>
+  'panel-' + name.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü]+/g, '-').replace(/^-|-$/g, '');
+
+const megaItem = MAIN_NAV.find((i) => i.mega)!;
+---
+
+<nav class="sitenav" aria-label="Ana menü">
+  <div class="container sitenav__inner">
+    <ul class="sitenav__list">
+      {MAIN_NAV.map((item) => {
+        const id = panelId(item.name);
+        const hasPanel = item.mega || (item.children && item.children.length > 0);
+        return (
+          <li class="sitenav__item">
+            {hasPanel ? (
+              <button
+                class:list={['sitenav__trigger', { 'is-active': isActive(item.href) }]}
+                type="button"
+                aria-expanded="false"
+                aria-controls={id}
+                data-nav-trigger={id}
+              >
+                {item.name}
+                <svg class="sitenav__chevron" width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true">
+                  <path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </button>
+            ) : (
+              <a
+                class:list={['sitenav__link', { 'is-active': isActive(item.href) }]}
+                href={item.href}
+              >
+                {item.name}
+              </a>
+            )}
+
+            {/* Küçük açılır menü tetikleyicisinin altında durmalı, o yüzden
+                mega menüden farklı olarak li'nin içinde. */}
+            {item.children?.length && (
+              <div class="panel panel--drop" id={id} data-nav-panel>
+                <ul class="drop__list">
+                  {item.children.map((c) => (
+                    <li><a href={c.href}>{c.name}</a></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+
+    <a class="btn btn--accent sitenav__cta" href="/tr/iletisim/">
+      Teklif Al
+      <svg class="btn__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+        <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
+
+  {/* --- Ürünler mega menüsü --- */}
+  <div class="panel panel--mega" id={panelId(megaItem.name)} data-nav-panel>
+    <div class="container">
+      <div class="mega__head">
+        <span class="eyebrow mega__eyebrow">Ürün Grupları</span>
+        <a class="mega__all" href={megaItem.href}>
+          Tüm ürünler
+          <svg class="btn__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+            <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="mega__body">
+        <div class="mega__grid">
+          {CATEGORIES.map((cat) => (
+            <div class="mega__col">
+              <a class="mega__cat" href={cat.href}>{cat.name}</a>
+              <p class="mega__blurb">{cat.blurb}</p>
+              {cat.products.length > 0 && (
+                <ul class="mega__products">
+                  {cat.products.map((p) => (
+                    <li><a href={p.href}>{p.name}</a></li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <aside class="mega__aside">
+          <span class="eyebrow mega__aside-eyebrow">Özel üretim</span>
+          <p class="mega__aside-title">Aradığınız ürün listede yok mu?</p>
+          <p class="mega__aside-text">Ölçü ve adedi yazın, size dönelim.</p>
+          <a class="btn btn--ghost mega__aside-cta" href="/tr/iletisim/">
+            Bilgi Al
+            <svg class="btn__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+              <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </aside>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+  /* Yapışma header'ın kendisinde (bkz. Header.astro): sticky öğe yalnızca
+     ebeveyninin sınırları içinde yapışır, bu nav 186px'lik bir kutunun
+     içinde olsaydı hiç yapışmazdı. Burada sadece panellerin konum referansı. */
+  .sitenav {
+    position: relative;
+    background: var(--navy-900);
+  }
+
+  .sitenav__inner {
+    min-height: var(--header-nav-h);
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .sitenav__list {
+    display: flex;
+    align-items: stretch;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sitenav__item {
+    display: flex;
+    position: relative;                              /* açılır menünün referansı */
+    border-left: 1px solid var(--rule-on-dark-soft); /* şartname tablosu dili */
+  }
+
+  .sitenav__item:last-child {
+    border-right: 1px solid var(--rule-on-dark-soft);
+  }
+
+  .sitenav__link,
+  .sitenav__trigger {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-5);
+    background: none;
+    border: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--navy-200);          /* lacivert üzerinde 10.8:1 */
+    text-decoration: none;
+    min-height: auto;
+    min-width: auto;
+    transition: color var(--duration-base) var(--ease);
+  }
+
+  /* Dolgu aşağıdan yukarı açılıyor — panelin çözülme hareketiyle aynı dil. */
+  .sitenav__link::before,
+  .sitenav__trigger::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* navy-700 = logodan birebir marka lacivertı. navy-800 ile fark çok
+       küçüktü, hover geri bildirimi zor seçiliyordu. */
+    background: var(--navy-700);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .sitenav__link:hover,
+  .sitenav__trigger:hover,
+  .sitenav__trigger[aria-expanded='true'] {
+    color: var(--color-ink-invert);
+  }
+
+  .sitenav__link:hover::before,
+  .sitenav__trigger:hover::before,
+  .sitenav__trigger[aria-expanded='true']::before {
+    transform: scaleY(1);
+  }
+
+  /* Kesik kenar — yalnızca bulunulan sayfa için. Panel açıkken basmıyoruz:
+     panelin kendi kırmızı kenarı hemen altında, ikisi çift çizgi gibi
+     görünüyordu. Açık durumu dolgu, renk ve ok zaten anlatıyor. */
+  .sitenav__link::after,
+  .sitenav__trigger::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: var(--cut-edge);
+    background: var(--red-500);   /* koyu zeminde 3.65:1 */
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .sitenav__link.is-active::after,
+  .sitenav__trigger.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .sitenav__chevron {
+    transition: transform var(--duration-base) var(--ease);
+    opacity: 0.7;
+  }
+
+  .sitenav__trigger[aria-expanded='true'] .sitenav__chevron {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+
+  /* Sabitlenince beliren teklif butonu. Yerini hep kaplıyor ki sabitlenme
+     anında hiçbir öğe yerinden oynamasın. */
+  .sitenav__cta {
+    align-self: center;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-3px);
+    transition:
+      opacity var(--duration-base) var(--ease),
+      transform var(--duration-base) var(--ease),
+      visibility 0s linear var(--duration-base);
+  }
+
+  :global(.site-header.is-stuck) .sitenav__cta {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  /* --- Paneller --- */
+  /* Panel lacivert: beyaz sayfanın üstünde beyaz panel açılınca menünün
+     nerede bitip sayfanın nerede başladığı okunmuyordu. Koyu panel menü
+     şeridiyle tek bir kütle oluyor, kırmızı çizgi de aradaki dikişi işaretliyor. */
+  .panel {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    background: var(--navy-900);
+    border-top: var(--cut-edge) solid var(--red-500);
+    box-shadow: var(--shadow-lg);
+
+    /* "Çözülme": panel solmaz, üstten aşağı açılır. Kırmızı kesik kenar
+       clip-path'in ilk açılan parçası olduğu için doğal olarak önden gidiyor. */
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition:
+      clip-path var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
+  }
+
+  .panel.is-open {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* Tetikleyicisinin altında, nav'ın alt kenarına hizalı. */
+  .panel--drop {
+    inset-inline: auto;
+    left: 0;
+    top: 100%;
+    width: max-content;
+    min-width: 230px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    overflow: hidden;   /* köşe yarıçapı iç öğeleri de kırpsın */
+  }
+
+  /* --- Mega menü --- */
+  .mega__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule-on-dark);
+  }
+
+  .mega__eyebrow { color: var(--navy-300); }   /* lacivert üzerinde 6.5:1 */
+
+  .mega__all {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-ink-invert);
+    text-decoration: none;
+    min-height: auto;
+  }
+
+  .mega__all::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .mega__all:hover::after { transform: scaleX(1); }
+  .mega__all:hover .btn__arrow { transform: translateX(3px); }
+
+  .mega__body {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-7);
+    padding-block: var(--space-6) var(--space-7);
+  }
+
+  /* Hizalı başlıklar mega menüyü düzenli gösteriyor; dengeyi kategori
+     sırasını içerik yoğunluğuna göre dizerek kuruyoruz (navigation.ts). */
+  .mega__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: var(--space-6);
+  }
+
+  /* Sütunlar arası dikey çizgi — üst şeritteki ayırıcılarla aynı dil. */
+  .mega__col {
+    padding-inline-start: var(--space-5);
+    border-left: 1px solid var(--rule-on-dark);
+  }
+
+  .mega__cat {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    color: var(--color-ink-invert);
+    text-decoration: none;
+    min-height: auto;
+  }
+
+  /* Kesik kenar burada da: hover'da soldan büyüyen kırmızı çizgi. */
+  .mega__cat::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -4px;
+    height: 2px;
+    background: var(--red-500);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .mega__cat:hover::after { transform: scaleX(1); }
+
+  .mega__blurb {
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: var(--text-xs);
+    color: var(--navy-300);
+  }
+
+  .mega__products {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mega__products a {
+    display: block;
+    padding-block: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--navy-200);          /* lacivert üzerinde 10.8:1 */
+    text-decoration: none;
+    min-height: auto;
+    /* Kayma transform ile: padding animasyonu düzen hesabı tetikliyor. */
+    transition:
+      color var(--duration-fast) var(--ease),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .mega__products li + li { border-top: 1px solid var(--rule-on-dark-soft); }
+
+  .mega__products a:hover {
+    color: var(--color-ink-invert);
+    transform: translateX(4px);
+  }
+
+  /* --- Yan kutu --- */
+  /* Panel laciverte döndüğü için yan kutu bir ton açılıyor — aynı renkte
+     kalsaydı kutu diye okunmazdı.
+     Yükseklik sol ızgarayla eşit (`stretch`): kısa kalınca kutu havada
+     asılı duruyordu. Mesaj üstte, eylem altta; aradaki boşluk yapı oluyor. */
+  .mega__aside {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    width: 268px;
+    padding: var(--space-5);
+    background: var(--navy-800);
+    border-top: var(--cut-edge) solid var(--red-500);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    color: var(--navy-200);
+  }
+
+  .mega__aside-cta {
+    margin-top: auto;   /* kutunun dibine yaslanır */
+    align-self: stretch;
+  }
+
+  .mega__aside-eyebrow {
+    display: block;
+    color: var(--navy-300);
+    margin-bottom: var(--space-3);
+  }
+
+  .mega__aside-title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    color: var(--color-ink-invert);
+    margin-bottom: var(--space-2);
+  }
+
+  .mega__aside-text {
+    font-size: var(--text-sm);
+    color: var(--navy-300);
+    margin-bottom: var(--space-6);
+  }
+
+  /* --- Kurumsal açılır menü --- */
+  .drop__list {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-2) 0;
+  }
+
+  .drop__list a {
+    display: block;
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--text-sm);
+    color: var(--navy-200);
+    text-decoration: none;
+    min-height: auto;
+    transition:
+      background-color var(--duration-fast) var(--ease),
+      color var(--duration-fast) var(--ease),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .drop__list a:hover {
+    background: var(--navy-700);
+    color: var(--color-ink-invert);
+    transform: translateX(3px);
+  }
+
+  /* Menü mobilde çekmeceye taşınıyor. */
+  @media (max-width: 1120px) {
+    .sitenav__link,
+    .sitenav__trigger { padding-inline: var(--space-4); }
+  }
+
+  @media (max-width: 860px) {
+    .sitenav { display: none; }
+  }
+</style>

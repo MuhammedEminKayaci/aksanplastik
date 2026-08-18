@@ -1,0 +1,551 @@
+---
+/**
+ * İletişim sayfası.
+ *
+ * HİZALAMA: sayfadaki her blok aynı `.container` içinde ve aynı sol kenardan
+ * başlıyor — başlık, bilgi paneli, harita, form başlığı ve form kartı.
+ * (Önceki sürümde form 900px'e ortalanmıştı, üstündeki bloklarla sol kenarı
+ *  tutmuyordu; sayfanın dağınık görünmesinin sebebi buydu.)
+ *
+ * Sıralama bilinçli: önce firmaya nasıl ulaşılacağı (bilgiler + harita yan
+ * yana), sonra teklif formu. Alıcı çoğu zaman formu doldurmak yerine telefonu
+ * açıyor; iletişim bilgisini formun arkasına saklamak dönüşüm kaybı.
+ *
+ * Form JavaScript'siz de çalışır — doğrudan PHP uç noktasına POST eder.
+ * Alanlar iki gruba ayrıldı: uzun bir formda gruplama, alıcının nerede
+ * olduğunu görmesini sağlıyor ve tamamlanma oranını artırıyor.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MapPanel from '../../components/contact/MapPanel.astro';
+import { COMPANY } from '../../data/site';
+import { localBusiness, breadcrumb } from '../../lib/schema';
+
+const hataVar = Astro.url.searchParams.get('durum') === 'hata';
+
+const crumbs = breadcrumb([
+  { name: 'Ana Sayfa', path: '/tr/' },
+  { name: 'İletişim', path: '/tr/iletisim/' },
+]);
+---
+
+<BaseLayout
+  title="İletişim"
+  description="Aksan Plastik Ambalaj iletişim bilgileri, konum ve teklif formu. Bağcılar'daki kendi tesisimizde üretim yapıyoruz — ürün, ölçü ve adedinizi iletin."
+  schema={[localBusiness(), crumbs]}
+>
+  <div class="container page">
+    {/* --- Başlık --- */}
+    <header class="hero">
+      <nav class="crumbs" aria-label="Sayfa yolu">
+        <a href="/tr/">Ana Sayfa</a>
+        <span aria-hidden="true">/</span>
+        <span>İletişim</span>
+      </nav>
+
+      <h1>İletişim</h1>
+
+      <p class="hero__lead">
+        {COMPANY.foundingYear}'den beri {COMPANY.address.district}, {COMPANY.address.city}'daki
+        kendi tesisimizde üretim yapıyoruz. Telefonla arayabilir, yazabilir ya da
+        formdan teklif isteyebilirsiniz.
+      </p>
+
+      {/* Alıcının aramadan önce sorduğu sorulara cevap. Üçü de doğrulanmış:
+          üretim firmaya ait, baskılı üretim ürün listesinde mevcut,
+          kuruluş yılı ve konum firma kaydından. */}
+      <ul class="facts">
+        <li><strong>Üretici firma</strong><span>Üretim bize ait, aracı değiliz</span></li>
+        <li><strong>Baskılı ve baskısız</strong><span>Logolu üretim yapıyoruz</span></li>
+        <li><strong>{COMPANY.foundingYear}'den beri</strong><span>{COMPANY.address.district}, {COMPANY.address.city}</span></li>
+      </ul>
+    </header>
+
+    {/* --- Bilgiler + harita --- */}
+    <section class="reach" aria-labelledby="ulasim-baslik">
+      <h2 id="ulasim-baslik" class="visually-hidden">İletişim bilgileri ve konum</h2>
+
+      <div class="reach__grid">
+        <div class="details">
+          <span class="eyebrow details__eyebrow">Aksan Plastik Ambalaj</span>
+
+          <dl class="details__list">
+            <div class="row">
+              <dt>Adres</dt>
+              <dd>
+                <address>
+                  {COMPANY.address.street}<br />
+                  {COMPANY.address.postalCode} {COMPANY.address.district} / {COMPANY.address.city}
+                </address>
+              </dd>
+            </div>
+
+            <div class="row">
+              <dt>Telefon</dt>
+              <dd>
+                <a href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a>
+                <a href={`tel:${COMPANY.phoneAlt}`}>{COMPANY.phoneAltDisplay}</a>
+              </dd>
+            </div>
+
+            <div class="row">
+              <dt>E-posta</dt>
+              <dd><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></dd>
+            </div>
+
+            <div class="row">
+              <dt>Çalışma saatleri</dt>
+              <dd class="row__plain">Hafta içi {COMPANY.openingHours.opens} – {COMPANY.openingHours.closes}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <MapPanel />
+      </div>
+    </section>
+
+    {/* --- Teklif formu --- */}
+    <section class="quote" aria-labelledby="form-baslik" id="teklif">
+      <header class="sec-head">
+        <span class="sec-head__label">Teklif</span>
+        <h2 id="form-baslik">Teklif isteyin</h2>
+        <p>
+          Aradığınız ambalajı, ölçüsünü ve tahmini adedi yazmanız yeterli.
+          Listede göremediğiniz bir ürün için de yazabilirsiniz.
+        </p>
+      </header>
+
+      {hataVar && (
+        <p class="alert" role="alert">
+          Form gönderilemedi. Zorunlu alanları kontrol edip tekrar deneyin ya da
+          doğrudan <a href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a> numarasından arayın.
+        </p>
+      )}
+
+      <div class="quote__grid">
+      <form class="form" action="/iletisim-gonder.php" method="post">
+        {/* Bal küpü — gerçek kullanıcı görmez, botlar doldurur. */}
+        <div class="hp" aria-hidden="true">
+          <label for="website">Bu alanı boş bırakın</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        {/* Tek blok, iki sütun. Önceki hâlde numaralı iki grup ve üç sütunlu
+            bir satır vardı; alan genişlikleri satırdan satıra değiştiği için
+            form karışık görünüyordu. Ürün seçim kutusu da kaldırıldı —
+            aranan ürün zaten mesajda yazılıyor. */}
+        <div class="grid">
+          <div class="field">
+            <label for="ad">Ad Soyad <span class="req">*</span></label>
+            <input id="ad" name="ad" type="text" required autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="firma">Firma</label>
+            <input id="firma" name="firma" type="text" autocomplete="organization" />
+          </div>
+          <div class="field">
+            <label for="eposta">E-posta <span class="req">*</span></label>
+            <input id="eposta" name="eposta" type="email" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="telefon">Telefon <span class="req">*</span></label>
+            <input id="telefon" name="telefon" type="tel" required autocomplete="tel" inputmode="tel" />
+          </div>
+          <div class="field">
+            <label for="olcu">Ölçü</label>
+            <input id="olcu" name="olcu" type="text" placeholder="örn. 30x40 cm" />
+          </div>
+          <div class="field">
+            <label for="adet">Tahmini adet</label>
+            <input id="adet" name="adet" type="text" placeholder="örn. 10.000" inputmode="numeric" />
+          </div>
+
+          <div class="field field--tam">
+            <label for="mesaj">Mesajınız <span class="req">*</span></label>
+            <textarea id="mesaj" name="mesaj" rows="5" required
+              placeholder="Hangi ürünü arıyorsunuz? Kullanım amacı, baskı isteğiniz ve teslim süresi gibi ayrıntıları da yazabilirsiniz."></textarea>
+          </div>
+        </div>
+
+        <div class="consent">
+          <input id="kvkk" name="kvkk" type="checkbox" required />
+          <label for="kvkk">
+            <a href="/tr/kvkk-aydinlatma-metni/">KVKK Aydınlatma Metni</a>'ni okudum;
+            talebimin değerlendirilmesi için bilgilerimin işlenmesini kabul ediyorum.
+            <span class="req">*</span>
+          </label>
+        </div>
+
+        <div class="form__foot">
+          <button class="btn btn--accent form__submit" type="submit">
+            Teklif iste
+            <svg class="btn__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+              <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <p class="form__note"><span class="req">*</span> işaretli alanlar zorunludur.</p>
+        </div>
+      </form>
+
+      {/* Formun sağındaki sütun.
+          Buraya adres/telefon tekrarı koymadım — ikisi de sayfanın üstündeki
+          panelde zaten var. Alıcının bu noktadaki asıl tıkanması "ne yazarsam
+          fiyat alırım" sorusu; eksik bilgiyle gelen talep iki tur yazışmaya
+          mal oluyor. Dolayısıyla sütun, formun kendisine hizmet ediyor.
+
+          Numaralandırma yok: bunlar sıralı adımlar değil, dört ayrı bilgi.
+          Sıra bildirmeyen listeye numara koymak süs olurdu. */}
+      <aside class="aside" aria-labelledby="ne-yazmali">
+        <h3 id="ne-yazmali" class="aside__baslik">Teklif için elimizde ne olmalı</h3>
+
+        <dl class="aside__liste">
+          <div class="aside__satir">
+            <dt>Ürün</dt>
+            <dd>Ne kullanıyorsunuz? Market poşeti, kargo poşeti, şrink, çöp torbası…</dd>
+          </div>
+          <div class="aside__satir">
+            <dt>Ölçü</dt>
+            <dd>En × boy (cm). Körüklü ya da kulplu ise onu da yazın.</dd>
+          </div>
+          <div class="aside__satir">
+            <dt>Adet</dt>
+            <dd>Tek seferlik mi, düzenli mi? Tahmini rakam yeterli.</dd>
+          </div>
+          <div class="aside__satir">
+            <dt>Baskı</dt>
+            <dd>Logolu mu olacak, kaç renk? Tasarım dosyanız varsa belirtin.</dd>
+          </div>
+        </dl>
+
+        {/* Formda dosya yükleme yok (paylaşımlı sunucuda gereksiz risk);
+            numune gönderme yolu bu yüzden açıkça yazıldı. */}
+        <p class="aside__not">
+          Elinizde kullandığınız ambalajdan bir numune varsa, fotoğrafını
+          {' '}<a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> adresine
+          gönderebilirsiniz — ölçü ve mikronu fotoğraftan çıkarmak çoğu zaman
+          daha kolay oluyor.
+        </p>
+
+        <p class="aside__not">
+          Yazmak yerine konuşmak isterseniz{' '}
+          <a href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a>.
+        </p>
+      </aside>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page { padding-block: var(--space-7) var(--space-9); }
+
+  /* --- Başlık ---
+     Yığılmış ve sola hizalı: dev bir "İletişim" ile küçük bir paragrafı yan
+     yana koymak optik olarak tutmuyordu. Her şey aynı sol kenardan başlıyor. */
+  .hero {
+    padding-bottom: var(--space-7);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-7);
+  }
+
+  .crumbs {
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-5);
+  }
+
+  .crumbs a { color: var(--color-structure); text-decoration: none; min-height: auto; }
+  .crumbs a:hover { text-decoration: underline; }
+
+  .hero h1 {
+    font-size: var(--text-4xl);
+    letter-spacing: -0.025em;
+    margin-bottom: var(--space-4);
+  }
+
+  .hero__lead {
+    max-width: 62ch;
+    font-size: var(--text-lg);
+    color: var(--color-ink-soft);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    max-width: 860px;
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts li {
+    display: grid;
+    gap: 2px;
+    padding-inline-start: var(--space-4);
+    border-left: var(--cut-edge) solid var(--red-600);
+  }
+
+  .facts strong {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+  }
+
+  .facts span { font-size: var(--text-sm); color: var(--color-ink-soft); }
+
+  /* --- Bilgiler + harita --- */
+  .reach { margin-bottom: var(--space-8); }
+
+  .reach__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-5);
+    align-items: stretch;
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6);
+    background: var(--navy-950);
+    border-radius: var(--radius-lg);
+    border-top: var(--cut-edge) solid var(--red-500);
+  }
+
+  .details__eyebrow {
+    display: block;
+    color: var(--navy-300);
+    margin-bottom: var(--space-5);
+  }
+
+  .details__list { margin: auto 0; }
+
+  /* Şartname tablosu dili — üst şerit ve footer künyesiyle aynı. */
+  .row {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--rule-on-dark-soft);
+  }
+
+  .row:last-child { border-bottom: 1px solid var(--rule-on-dark-soft); }
+
+  .row dt {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--navy-300);
+  }
+
+  .row dd {
+    margin: 0;
+    color: var(--navy-200);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row address { font-style: normal; line-height: var(--leading-normal); }
+
+  /* Telefon ve e-posta mobilde dokunma hedefi — 44px sınırının altına inmemeli. */
+  .row dd a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-ink-invert);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease);
+  }
+
+  .row dd a:hover { color: var(--red-500); }
+  .row__plain { color: var(--navy-200); }
+
+  .alert {
+    max-width: 820px;
+    padding: var(--space-4);
+    margin-bottom: var(--space-5);
+    background: var(--red-100);
+    border-left: var(--cut-edge) solid var(--red-600);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    font-size: var(--text-sm);
+  }
+
+  /* Form 820px'te kalıyor (alan genişlikleri okunabilir olsun diye); yanındaki
+     sütun kalan boşluğu alıyor. Toplam tam olarak kap genişliği: sağ kenar da
+     sayfanın geri kalanıyla hizalı bitiyor. */
+  .quote__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 820px) minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  .form {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  /* Tek ızgara, iki eşit sütun. Bütün alanlar aynı genişlikte olduğu için
+     form satırdan satıra bozulmuyor. */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4) var(--space-5);
+  }
+
+  .field { display: grid; gap: var(--space-2); align-content: start; }
+  .field--tam { grid-column: 1 / -1; }
+
+  .field label {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+  }
+
+  .req { color: var(--red-600); }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-ink);
+    transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+  }
+
+  .field textarea { min-height: 132px; resize: vertical; }
+
+  .field input::placeholder,
+  .field textarea::placeholder { color: var(--color-ink-faint); }
+
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover { border-color: var(--navy-500); }
+
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--navy-700);
+    box-shadow: 0 0 0 3px var(--navy-100);
+  }
+
+  /* Bal küpü — ekranda ve ekran okuyucuda yok, DOM'da var. */
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .consent {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--red-600); }
+
+  .consent label {
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+    line-height: var(--leading-snug);
+  }
+
+  .consent a { color: var(--color-structure); }
+
+  .form__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .form__submit { min-height: 52px; padding-inline: var(--space-6); }
+  .form__note { font-size: var(--text-xs); color: var(--color-ink-faint); }
+
+  /* --- Formun yanındaki sütun ---
+     Form dolgulu bir kart; bu sütun kasıtlı olarak dolgusuz. İki kart yan yana
+     durursa hangisinin asıl iş olduğu belirsizleşiyor. Üstteki kırmızı kesik
+     kenar, formun kart üst kenarıyla aynı hizada başlıyor. */
+  .aside {
+    padding-top: var(--space-5);
+    border-top: var(--cut-edge) solid var(--red-600);
+  }
+
+  .aside__baslik {
+    font-size: var(--text-base);
+    letter-spacing: var(--tracking-tight);
+    margin-bottom: var(--space-5);
+  }
+
+  .aside__liste { margin: 0 0 var(--space-5); }
+
+  .aside__satir {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .aside__satir:last-child { border-bottom: 1px solid var(--color-border); }
+
+  .aside__satir dt {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  .aside__satir dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+
+  .aside__not {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  .aside__not + .aside__not { margin-top: var(--space-4); }
+
+  /* --- Uyarlama --- */
+  @media (max-width: 1024px) {
+    .reach__grid { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; max-width: none; }
+    /* Sütun 300px'in altına inince satırlar iki üç kelimede kırılıyor;
+       o noktada formun altına geçiyor. */
+    .quote__grid { grid-template-columns: minmax(0, 1fr); }
+    .aside { max-width: 820px; }
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: var(--text-3xl); }
+    .hero__lead { font-size: var(--text-base); }
+    .facts { grid-template-columns: 1fr; gap: var(--space-4); }
+    .row { grid-template-columns: 1fr; gap: var(--space-1); }
+    .form { padding: var(--space-5) var(--space-4); }
+    .grid { grid-template-columns: 1fr; }
+    .form__submit { width: 100%; }
+    .form__foot { flex-direction: column-reverse; align-items: stretch; }
+  }
+</style>

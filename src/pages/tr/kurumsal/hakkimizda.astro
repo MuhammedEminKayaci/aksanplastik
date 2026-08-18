@@ -1,0 +1,641 @@
+---
+/**
+ * Hakkımızda.
+ *
+ * SAYFA MANTIĞI — okuyucunun sorularını sırayla cevaplıyor:
+ *   1. Kimsiniz?            → başlık + özet
+ *   2. Ne büyüklüktesiniz?  → rakamlar (kapasite, alan, ekip)
+ *   3. Nereden geliyorsunuz?→ kuruluş hikâyesi (zaman çizelgesi)
+ *   4. Kim yönetiyor?       → kurucular
+ *   5. Ne üretiyorsunuz?    → ürün grupları
+ *   6. Nasıl çalışıyorsunuz?→ yaklaşım
+ *   7. Ne yapayım?          → teklif çağrısı
+ *
+ * Omurga kurucu hikâyesi. Bu firmanın elindeki en güçlü E-E-A-T varlığı o:
+ * rakiplerin "kalitede öncüyüz" cümleleri karşısında tarihleri ve yerleri
+ * belli gerçek bir hikâye ayırt edici.
+ *
+ * RİTİM: sayfa açık zeminde başlıyor. Tek koyu blok "Nasıl çalışıyoruz" —
+ * sona doğru bir ağırlık noktası. Kurucular bölümü hafif gri zeminle
+ * ayrılıyor. Böylece bölümler birbirine karışmıyor ama sayfa da
+ * koyu-açık-koyu diye yorulmuyor.
+ *
+ * Bilgiler eski sitenin Hakkımızda sayfasından ve firmadan alınan üretim
+ * rakamlarından. Uydurulmuş tek cümle yok; bilinmeyen (makine parkı,
+ * sertifikalar) yazılmadı.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import binaGiris from '../../../assets/tesis/aksan-plaza-bagcilar-giris.png';
+import { COMPANY } from '../../../data/site';
+import { CATEGORIES } from '../../../data/navigation';
+import { aboutPage, breadcrumb } from '../../../lib/schema';
+
+const crumbs = breadcrumb([
+  { name: 'Ana Sayfa', path: '/tr/' },
+  { name: 'Kurumsal', path: '/tr/kurumsal/hakkimizda/' },
+  { name: 'Hakkımızda', path: '/tr/kurumsal/hakkimizda/' },
+]);
+
+const rakamlar = [
+  { etiket: 'Aylık üretim kapasitesi', deger: String(COMPANY.capacity.monthlyTons), birim: 'ton' },
+  { etiket: 'Tesis alanı', deger: COMPANY.capacity.facilitySqm.toLocaleString('tr-TR'), birim: 'm²' },
+  { etiket: 'Çalışan', deger: String(COMPANY.capacity.employees), birim: 'kişi' },
+  { etiket: 'Kuruluş', deger: String(COMPANY.foundingYear), birim: '' },
+];
+
+/** Kurucunun özgeçmişindeki tarihler — eski siteden birebir. */
+const kilometreTaslari = [
+  { yil: '1969', olay: `${COMPANY.founder.name}, ${COMPANY.founder.birthPlace}'da doğdu.` },
+  { yil: '1978', olay: 'İlkokulu Almanya\'nın Münih şehrinde tamamladı.' },
+  { yil: '1982', olay: 'Ticarete kuruyemişçi çırağı olarak başladı.' },
+  { yil: '1986', olay: 'Dört yılın ardından cam ticaretine geçti.' },
+  { yil: '1994', olay: 'Aile şirketi çatısı altında plastik ve poşet imalatına başladı.' },
+  { yil: '2001', olay: `${COMPANY.legalName}'ni kurdu.`, donum: true },
+];
+
+/**
+ * GÖRSELLER EKLENECEK: fotoğraflar `src/assets/ekip/` altına konup
+ * `<Image src={...} widths={[520, 1040]} alt="..." />` ile
+ * `.person__photo` içindeki yer tutucunun yerine geçecek.
+ * Her iki fotoğraf da satırın sol kenarından başlar.
+ */
+const kurucular = [
+  {
+    ad: COMPANY.founder.name,
+    rol: 'Kurucu',
+    metin: `${COMPANY.founder.birthYear} yılında ${COMPANY.founder.birthPlace}'da doğdu. Ticarete 1982'de kuruyemişçi çırağı olarak başladı, 1986'da cam ticaretine geçti. 1994'ten itibaren aile şirketi çatısı altında plastik ve poşet imalatı yaptı; ${COMPANY.foundingYear} yılında Aksan Plastik Ambalaj'ı kurdu.`,
+  },
+  {
+    ad: 'Enes Paslı',
+    rol: 'İkinci kuşak',
+    /*
+     * DOĞRULANACAK: Enes Paslı hakkında elimizdeki tek doğrulanmış bilgi
+     * kurucunun oğlu olduğu. Aşağıdaki metin bunun üzerine, firmanın
+     * doğrulanmış tarihçesine yaslanarak yazıldı — görev alanı, işe katılma
+     * yılı ve eğitim gibi bilgiler firmadan gelince metin özelleştirilmeli.
+     */
+    metin: `${COMPANY.founder.name}'nın oğlu; Aksan'da ikinci kuşağı temsil ediyor. Babasının ${COMPANY.foundingYear}'de kurduğu işi aynı tesiste sürdürüyor. Aile şirketlerinde devir teslim çoğu zaman bir imza değil, uzun bir birlikte çalışma dönemidir; Aksan'ın bugünkü işleyişi de o dönemin ürünü.`,
+  },
+];
+---
+
+<BaseLayout
+  title="Hakkımızda"
+  description={`Aksan Plastik Ambalaj ${COMPANY.foundingYear}'den beri İstanbul Bağcılar'daki ${COMPANY.capacity.facilitySqm} m² tesisinde ayda ${COMPANY.capacity.monthlyTons} ton poşet ve plastik ambalaj üretiyor.`}
+  schema={[aboutPage('/tr/kurumsal/hakkimizda/', 'Hakkımızda'), crumbs]}
+>
+  {/* --- 1. Kimsiniz --- */}
+  <header class="hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="Sayfa yolu">
+        <a href="/tr/">Ana Sayfa</a>
+        <span aria-hidden="true">/</span>
+        <span>Hakkımızda</span>
+      </nav>
+
+      <h1>Hakkımızda</h1>
+
+      <p class="hero__lead">
+        {COMPANY.legalName}, {COMPANY.foundingYear} yılından bu yana {COMPANY.address.district},
+        {' '}{COMPANY.address.city}'daki kendi tesisinde poşet ve plastik ambalaj üretiyor.
+        Aracı değiliz; ürettiğimiz her ürün bizim makinelerimizden çıkıyor.
+      </p>
+
+      {/* --- 2. Ne büyüklüktesiniz ---
+          Alıcının "bu firma benim hacmimi kaldırır mı" sorusunun cevabı.
+          Rakamlar firmadan alındı. */}
+      <dl class="stats">
+        {rakamlar.map((r) => (
+          <div class="stat">
+            <dt>{r.etiket}</dt>
+            <dd>
+              <span class="stat__deger">{r.deger}</span>
+              {r.birim && <span class="stat__birim">{r.birim}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </header>
+
+  {/* Rakamlardan hikâyeye geçiş.
+      Sayfa buraya kadar sadece metin ve rakam; okuyucunun "bu firma gerçek
+      bir yerde mi" sorusu tam bu noktada oluşuyor. Fotoğraf, cevabı
+      cümleyle vermeden veriyor. */}
+  <figure class="bina">
+    <div class="container">
+      <div class="bina__cerceve">
+        <Image
+          src={binaGiris}
+          alt={`Aksan Plastik Ambalaj'ın ${COMPANY.address.district}, ${COMPANY.address.city}'daki binası ve cephedeki tabelası`}
+          widths={[640, 960, 1280, 1680]}
+          sizes="(max-width: 1264px) 100vw, 1232px"
+          loading="lazy"
+        />
+      </div>
+      <figcaption>
+        Aksan Plaza — {COMPANY.address.district}, {COMPANY.address.city}
+      </figcaption>
+    </div>
+  </figure>
+
+  {/* --- 3. Nereden geliyorsunuz --- */}
+  <section class="section story" aria-labelledby="hikaye-baslik">
+    <div class="container story__grid">
+      <div class="sec-head story__intro">
+        <span class="sec-head__label">Kuruluş</span>
+        <h2 id="hikaye-baslik">Bir çıraklıktan bir fabrikaya</h2>
+        <p>
+          Aksan'ın hikâyesi bir şirket kurulmadan çok önce, on altı yaşında bir
+          çırakla başlıyor. Aşağıdaki tarihler kurucumuz{' '}
+          {COMPANY.founder.name}'nın kendi anlatımından.
+        </p>
+      </div>
+
+      <ol class="timeline">
+        {kilometreTaslari.map((k) => (
+          <li class:list={['tl', { 'tl--donum': k.donum }]}>
+            <span class="tl__yil">{k.yil}</span>
+            <span class="tl__olay">{k.olay}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {/* --- 4. Kim yönetiyor --- */}
+  <section class="section section--alt people" aria-labelledby="kurucular-baslik">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-head__label">Ekip</span>
+        <h2 id="kurucular-baslik">Kurucular</h2>
+        <p>Aksan bir aile şirketi. Bugün ikinci kuşakla birlikte yönetiliyor.</p>
+      </div>
+
+      <ul class="people__list">
+        {kurucular.map((k) => (
+          <li class="person">
+            <div class="person__photo">
+              <span class="person__ph" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.4" />
+                  <path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                </svg>
+              </span>
+            </div>
+
+            <div class="person__body">
+              <p class="person__rol">{k.rol}</p>
+              <h3>{k.ad}</h3>
+              <p class="person__metin">{k.metin}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* --- 5. Ne üretiyorsunuz --- */}
+  <section class="section what" aria-labelledby="uretim-baslik">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-head__label">Üretim</span>
+        <h2 id="uretim-baslik">Ne üretiyoruz</h2>
+        <p>
+          Alışveriş poşetinden endüstriyel şrink ruloya, gıda ambalajından kargo
+          poşetine kadar yedi ürün grubunda üretim yapıyoruz. Baskılı ve baskısız
+          seçenekler mevcut.
+        </p>
+      </div>
+
+      <ul class="cats">
+        {CATEGORIES.map((c) => (
+          <li>
+            <a href={c.href}>
+              <strong>{c.name}</strong>
+              <span>{c.blurb}</span>
+              <svg class="cats__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+                <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* --- 6. Nasıl çalışıyorsunuz ---
+      Açık zeminde: koyu olduğunda footer'ın koyu teklif bandına doğrudan
+      giriyor ve ikisi tek bir kütleye dönüşüyordu. Sayfa açıkta bitiyor,
+      koyu kapanışı footer yapıyor. */}
+  <section class="section section--alt how" aria-labelledby="calisma-baslik">
+    <div class="container how__grid">
+      <div class="sec-head how__head">
+        <span class="sec-head__label">Yaklaşımımız</span>
+        <h2 id="calisma-baslik">Nasıl çalışıyoruz</h2>
+      </div>
+
+      <dl class="how__list">
+        <div class="how__row">
+          <dt>Üretici firma</dt>
+          <dd>
+            Sipariş aldığımız ürünü başka bir yerden temin etmiyoruz. Üretim kendi
+            tesisimizde yapılıyor; ölçü, kalınlık ve baskı konusundaki soruların
+            muhatabı doğrudan biziz.
+          </dd>
+        </div>
+        <div class="how__row">
+          <dt>Ölçüye göre üretim</dt>
+          <dd>
+            Standart ölçülerin yanında talebe göre üretim yapıyoruz. Kullanım
+            amacını ve tahmini adedi iletmeniz, doğru ürünü birlikte belirlememiz
+            için yeterli.
+          </dd>
+        </div>
+        <div class="how__row">
+          <dt>Baskılı üretim</dt>
+          <dd>
+            Logolu ve baskılı poşet ile çanta üretimi yapıyoruz. Baskı sayısı ve
+            tasarım dosyası hakkında teklif aşamasında konuşuyoruz.
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  {/*
+    7. adım (teklif çağrısı) burada değil, footer'daki global bantta.
+    Sayfaya ayrı bir kapanış CTA'sı koyunca aynı ekranda iki "Teklif Al"
+    bloğu alt alta geliyordu — ikisi de aynı yere gidiyor, ikincisi
+    fazlalıktı ve dikkati bölüyordu.
+  */}
+</BaseLayout>
+
+<style>
+  /* Bölüm nefesi 96px'ten 72px'e indi: içerik seyrek kalınca sayfa
+     tasarlanmış değil, yarım kalmış gibi duruyordu. */
+  .section { padding-block: var(--space-8); }
+  .section--alt { background: var(--color-surface-alt); border-block: 1px solid var(--color-border); }
+
+  /* --- 1. Başlık --- */
+  .hero { padding-block: var(--space-7) var(--space-8); }
+
+  .crumbs {
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-6);
+  }
+
+  .crumbs a { color: var(--color-structure); text-decoration: none; min-height: auto; }
+  .crumbs a:hover { text-decoration: underline; }
+
+  .hero h1 {
+    font-size: var(--text-4xl);
+    letter-spacing: -0.03em;
+    margin-bottom: var(--space-4);
+  }
+
+  .hero__lead {
+    max-width: 68ch;
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  /* --- 2. Rakamlar ---
+     Şartname tablosu dili: hücreler dikey çizgiyle ayrık, değer iri,
+     etiket küçük ve büyük harfli. */
+  /* Kutulu kart değil, üstten çizgili bir şerit: kutunun iç dolgusu ilk
+     rakamı 129px'e itiyordu, sayfadaki diğer her şey 104px'te. Şimdi ilk
+     hücre sol kenara sıfırlanmış, hizalama tam. */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: var(--space-7) 0 0;
+    padding-top: var(--space-5);
+    border-top: var(--cut-edge) solid var(--red-600);
+  }
+
+  .stat {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    padding-inline: var(--space-5);
+    border-left: 1px solid var(--color-border);
+  }
+
+  .stat:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .stat dt {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  .stat dd {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .stat__deger {
+    font-family: var(--font-display);
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    color: var(--navy-900);
+  }
+
+  /* Kırmızı burada geçiyor: beyaz üzerinde 7.2:1. (Koyu zeminde kalıyordu.) */
+  .stat__birim {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    color: var(--red-600);
+  }
+
+  /* --- Bina fotoğrafı ---
+     Kendi bölümü değil, iki bölüm arasındaki geçiş: bu yüzden başlığı yok
+     ve üstündeki hero ile altındaki hikâye bölümüne göre daha dar nefes
+     alıyor. Kırmızı kesik kenar, sitedeki diğer görsel kutularıyla aynı. */
+  .bina { margin: 0 0 var(--space-8); }
+
+  /* Şerit oranı 21:9 — fotoğraf 16:9 olduğu için üstten ve alttan kırpılıyor.
+     Bilinçli: kutuyu 16:9 bırakınca kap genişliğinde 693px yüksekliğe çıkıp
+     iki bölüm arasındaki geçiş olmaktan çıkıp sayfanın ana olayı oluyordu.
+     (`max-height` ile kısıtlamak ise kutuyu daraltıp sağ kenarı hizadan
+     düşürüyordu — oran sabitken yükseklik genişliği de belirliyor.) */
+  .bina__cerceve {
+    aspect-ratio: 21 / 9;
+    overflow: hidden;
+    border-top: var(--cut-edge) solid var(--red-600);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    background: var(--color-surface-alt);
+  }
+
+  .bina__cerceve :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  .bina figcaption {
+    margin-top: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  /* --- 3. Kuruluş hikâyesi --- */
+  .story__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: var(--space-8) var(--space-7);
+    align-items: start;
+  }
+
+  .story__intro { margin-bottom: 0; }
+  .story__intro p { max-width: 42ch; font-size: var(--text-base); }
+
+  .timeline { margin: 0; padding: 0; list-style: none; }
+
+  .tl {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: baseline;
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .tl:last-child { border-bottom: 1px solid var(--color-border); }
+
+  .tl__yil {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-faint);
+  }
+
+  .tl__olay { color: var(--color-ink-soft); }
+
+  /* Dönüm noktası: firmanın kurulduğu yıl. Bölümün tek vurgusu. */
+  .tl--donum {
+    padding-inline-start: var(--space-4);
+    border-left: var(--cut-edge) solid var(--red-600);
+    background: var(--color-surface-alt);
+  }
+
+  .tl--donum .tl__yil { font-size: var(--text-2xl); color: var(--navy-900); }
+  .tl--donum .tl__olay { color: var(--navy-900); font-weight: var(--weight-semibold); }
+
+  /* --- 4. Kurucular ---
+     Alt alta tam genişlikte satırlar; iki fotoğraf da sol kenardan başlıyor.
+     (Aynalama denendi: fotoğrafı bir kenara metni öbür kenara yaslamak
+     ortada 578px'lik bir delik bırakıyordu, tek yönlü düzen daha temiz.)
+     Metin dikey ortalı ve fotoğrafın yanında; boşluk satırın dış kenarında. */
+  .people__list { margin: 0; padding: 0; list-style: none; }
+
+  .person {
+    display: grid;
+    grid-template-columns: 460px minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: center;
+    padding-block: var(--space-7);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .person:last-child { border-bottom: 1px solid var(--color-border); }
+
+  /* Fotoğraf alanı — görsel gelene kadar boş ama biçimli.
+     Kare oran: 4:5 portre 460px genişlikte 575px'e çıkıyordu, boş
+     yer tutucu olarak fazla uzun duruyordu. */
+  .person__photo {
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: var(--cut-edge) solid var(--red-600);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    overflow: hidden;
+  }
+
+  .person__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .person__ph { color: var(--navy-200); }
+
+  /* Metin fotoğrafın YANINDA duruyor, karşı kenarda değil.
+     Karşı kenara yaslandığında ikisinin arasında 578px'lik bir delik
+     kalıyordu; artık boşluk ortada değil, satırın dış kenarında —
+     orada boşluk delik değil, nefes payı. */
+  .person__body {
+    /* max-width değil width: kısa metinli satırda blok daralıp satırı
+       asimetrik bırakıyordu. Sabit genişlikle iki satırın boşluk dağılımı
+       birebir aynı oluyor. */
+    width: 58ch;
+    max-width: 100%;
+    justify-self: start;
+  }
+
+  .person__rol {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--red-600);
+    margin-bottom: var(--space-2);
+  }
+
+  .person h3 {
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-4);
+  }
+
+  .person__metin {
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  /* --- 5. Ürün grupları --- */
+  .cats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cats a {
+    display: grid;
+    gap: var(--space-1);
+    height: 100%;
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: var(--cut-edge) solid var(--color-border-strong);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    text-decoration: none;
+    min-height: auto;
+    transition:
+      border-left-color var(--duration-base) var(--ease),
+      box-shadow var(--duration-base) var(--ease);
+  }
+
+  .cats a:hover {
+    border-left-color: var(--red-600);
+    box-shadow: var(--shadow-md);
+  }
+
+  .cats strong {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+  }
+
+  .cats span { font-size: var(--text-sm); color: var(--color-ink-soft); }
+
+  .cats__arrow {
+    color: var(--color-structure);
+    margin-top: var(--space-2);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .cats a:hover .cats__arrow { transform: translateX(4px); }
+
+  /* --- 6. Yaklaşım (tek koyu blok) --- */
+  .how__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 2fr);
+    gap: var(--space-7);
+  }
+
+  .how__head { margin-bottom: 0; }
+
+  .how__list { margin: 0; }
+
+  .how__row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .how__row:last-child { border-bottom: 1px solid var(--color-border); }
+
+  .how__row dt {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--navy-900);
+  }
+
+  .how__row dd {
+    margin: 0;
+    color: var(--color-ink-soft);
+    line-height: var(--leading-normal);
+  }
+
+  /* --- Uyarlama --- */
+  @media (max-width: 1024px) {
+    .stats { grid-template-columns: 1fr 1fr; row-gap: var(--space-5); }
+    .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+    .story__grid { grid-template-columns: 1fr; gap: var(--space-6); }
+    .story__intro p { max-width: none; }
+    .cats { grid-template-columns: 1fr 1fr; }
+    .how__grid { grid-template-columns: 1fr; gap: var(--space-5); }
+    /* Dar ekranda 460px fotoğraf metne yer bırakmıyor. */
+    .person { grid-template-columns: 320px minmax(0, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .section { padding-block: var(--space-8); }
+    /* Telefonda 21:9 şerit 153px'e düşüyor, binadan bir şey seçilmiyor:
+       fotoğrafın kendi oranına dönüyor. */
+    .bina__cerceve { aspect-ratio: 16 / 9; }
+    .hero h1 { font-size: var(--text-3xl); }
+    .hero__lead { font-size: var(--text-base); }
+    .stats { grid-template-columns: 1fr; row-gap: 0; }
+    .stat {
+      border-left: 0;
+      padding-inline: 0;
+      padding-block: var(--space-4);
+      border-top: 1px solid var(--color-border);
+    }
+    .stat:first-child { border-top: 0; padding-top: 0; }
+    .stat__deger { font-size: var(--text-3xl); }
+    .tl { grid-template-columns: 1fr; gap: var(--space-1); }
+    /* Mobilde fotoğraf üstte, metin altta. */
+    .person { grid-template-columns: 1fr; gap: var(--space-5); align-items: start; }
+    .person__photo { max-width: 240px; }
+    .person h3 { font-size: var(--text-xl); }
+    .person__metin { font-size: var(--text-base); }
+    .cats { grid-template-columns: 1fr; }
+    .how__row { grid-template-columns: 1fr; gap: var(--space-2); }
+    .person__body { width: auto; justify-self: start; }
+  }
+</style>

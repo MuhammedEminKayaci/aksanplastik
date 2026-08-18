@@ -1,0 +1,164 @@
+---
+/**
+ * Arama katmanı.
+ *
+ * Pagefind arama motoru İLK AÇILIŞTA yükleniyor, sayfa yüklenirken değil —
+ * böylece header'da arama ikonu duruyor ama ilk yükte 0 KB JS maliyeti var.
+ * Performans bütçesini (sayfa başına ≤ 20 KB) koruyan yer burası.
+ *
+ * Arama dizini `npm run build` sonunda `pagefind --site dist` ile üretiliyor;
+ * dev sunucusunda dizin yok, o durumda katman kendini dürüstçe açıklıyor.
+ */
+---
+
+<div class="search" id="site-search" data-search hidden>
+  <div class="search__scrim" data-search-close></div>
+
+  <div class="search__panel" role="dialog" aria-modal="true" aria-label="Sitede ara">
+    <form class="search__form" role="search" data-search-form>
+      <svg class="search__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7" />
+        <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </svg>
+      <label class="visually-hidden" for="search-input">Ne arıyorsunuz?</label>
+      <input
+        id="search-input"
+        class="search__input"
+        type="search"
+        placeholder="Ürün veya konu arayın"
+        autocomplete="off"
+        data-search-input
+      />
+      <button class="search__close" type="button" data-search-close aria-label="Aramayı kapat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+
+    <div class="search__results" data-search-results aria-live="polite"></div>
+  </div>
+</div>
+
+<style>
+  .search {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+  }
+
+  .search[hidden] { display: none; }
+
+  .search__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(22 22 46 / 0.5);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease);
+  }
+
+  .search__panel {
+    position: relative;
+    width: min(720px, calc(100% - var(--space-8)));
+    margin: min(12vh, 120px) auto 0;
+    background: var(--color-surface);
+    border-top: var(--cut-edge) solid var(--red-600);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  :global(.search.is-open) .search__scrim { opacity: 1; }
+  :global(.search.is-open) .search__panel { opacity: 1; transform: none; }
+
+  .search__form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .search__icon {
+    color: var(--color-ink-faint);
+    flex-shrink: 0;
+  }
+
+  .search__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    padding-block: var(--space-2);
+  }
+
+  .search__input:focus { outline: none; }
+
+  /* Tarayıcının kendi temizleme çarpısı bizim kapatma butonumuzun yanında
+     ikinci bir "x" gibi görünüyordu. */
+  .search__input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .search__close {
+    display: grid;
+    place-items: center;
+    width: 44px;   /* dokunma hedefi alt sınırı */
+    height: 44px;
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-structure);
+    flex-shrink: 0;
+  }
+
+  .search__results {
+    max-height: min(60vh, 520px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .search__results:empty { display: none; }
+
+  .search__results :global(.search-hint),
+  .search__results :global(.search-empty) {
+    padding: var(--space-5);
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+  }
+
+  .search__results :global(.search-hit) {
+    display: block;
+    padding: var(--space-4) var(--space-5);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-border);
+    min-height: auto;
+  }
+
+  .search__results :global(.search-hit:hover) { background: var(--navy-050); }
+
+  .search__results :global(.search-hit__title) {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+    margin-bottom: var(--space-1);
+  }
+
+  .search__results :global(.search-hit__excerpt) {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+
+  .search__results :global(mark) {
+    background: var(--red-100);
+    color: inherit;
+  }
+</style>

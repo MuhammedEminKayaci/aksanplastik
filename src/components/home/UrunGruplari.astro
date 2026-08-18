@@ -1,0 +1,339 @@
+---
+/**
+ * Ana sayfa — ürün grupları şeridi.
+ *
+ * Kategoriler navigation.ts'ten, kareler UrunGorseli üzerinden geliyor:
+ * fotoğrafı olan kategori fotoğrafını, olmayan tasarlanmış yer tutucuyu
+ * gösteriyor. İkisinin de kararı tek yerde (data/urun-gorselleri.ts), burada
+ * değil — kart bileşeni hangi ürünün fotoğrafı var bilmek zorunda değil.
+ *
+ * Alt ürün linkleri bu karttan çıktı: kart fotoğrafla konuşuyor, altına link
+ * listesi koyunca hem uzuyor hem iki işi birden yapıyordu. O linkler mega
+ * menüde ve /tr/urunler/ sayfasında duruyor.
+ */
+import { CATEGORIES } from '../../data/navigation';
+import UrunGorseli from '../urun/UrunGorseli.astro';
+
+/* Grup sayısı elle yazılmıyor: kategori eklendiğinde metin de güncelleniyor.
+   Daha önce "altı grup" sabitti ve bez çanta eklenince metin yanlış kaldı. */
+const SAYI_ADI: Record<number, string> = {
+  4: 'Dört', 5: 'Beş', 6: 'Altı', 7: 'Yedi', 8: 'Sekiz', 9: 'Dokuz', 10: 'On',
+};
+const grupSayisi = SAYI_ADI[CATEGORIES.length] ?? String(CATEGORIES.length);
+---
+
+<section class="section gruplar" aria-labelledby="gruplar-baslik">
+  <div class="container">
+    {/* Başlık ve oklar aynı satırda, alt kenarları hizalı. Oklar şeridin
+        üstünde durunca "bu liste kayıyor" bilgisi başlıkla birlikte okunuyor.
+        Kaydırma CSS ile çalıştığı için bu düğmeler olmasa da (JS kapalı,
+        dokunmatik, klavye) şerit kullanılabilir durumda. */}
+    <div class="serit__ust">
+      <div class="sec-head">
+        <span class="sec-head__label">Ürün grupları</span>
+        <h2 id="gruplar-baslik">Ne üretiyoruz</h2>
+        <p>
+          {grupSayisi} grupta, baskılı ve baskısız üretim. Aradığınız ambalaj
+          listede yoksa da yazın — ölçü ve adet verin, teklif verelim.
+        </p>
+      </div>
+
+      <div class="serit__oklar">
+        <button class="ok" type="button" data-yon="-1" aria-label="Önceki ürün grupları" disabled>
+          <svg width="9" height="14" viewBox="0 0 9 14" fill="none" aria-hidden="true">
+            <path d="M7.5 1L1.5 7l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button class="ok" type="button" data-yon="1" aria-label="Sonraki ürün grupları">
+          <svg width="9" height="14" viewBox="0 0 9 14" fill="none" aria-hidden="true">
+            <path d="M1.5 1l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    {/*
+      Kaydırma alanı klavyeyle de gezilebilmeli (WCAG 2.1.1): tabindex ile
+      odaklanabiliyor, ok tuşlarıyla tarayıcının kendi kaydırması çalışıyor.
+      Bu yüzden erişilebilir bir adı ve rolü var.
+    */}
+    <ul
+      class="kartlar"
+      data-serit
+      tabindex="0"
+      role="group"
+      aria-label="Ürün grupları — yatay kaydırmalı liste"
+    >
+      {
+        CATEGORIES.map((k, i) => {
+          return (
+            <li class="kart">
+              <a class="kart__link" href={k.href}>
+                <span class="kart__foto">
+                  <UrunGorseli
+                    href={k.href}
+                    sizes="(max-width: 640px) 80vw, (max-width: 1024px) 42vw, 300px"
+                    oncelikli={i < 4}
+                  />
+                </span>
+
+                <span class="kart__govde">
+                  <span class="kart__ad">{k.name}</span>
+                  <span class="kart__not">{k.blurb}</span>
+
+                  <span class="kart__ayak">
+                    <span>Gruba git</span>
+                    <svg class="kart__ok" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+                      <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .section { padding-block: var(--space-8); }
+
+  .serit__ust {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-bottom: var(--space-7);
+  }
+
+  /* Boşluk artık üst satırda; sec-head kendi alt boşluğunu buraya devrediyor. */
+  .serit__ust .sec-head { margin-bottom: 0; }
+
+  .serit__oklar {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-2);
+  }
+
+  .ok {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-structure);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    transition:
+      color var(--duration-base) var(--ease),
+      background var(--duration-base) var(--ease),
+      border-color var(--duration-base) var(--ease);
+  }
+
+  .ok:hover:not(:disabled) {
+    color: var(--color-ink-invert);
+    background: var(--navy-900);
+    border-color: var(--navy-900);
+  }
+
+  /* Şeridin ucuna gelindiğinde ok sönüyor ama DOM'dan kalkmıyor: düğmeler
+     yer değiştirince kullanıcı hangi okun nerede olduğunu kaybediyor. */
+  .ok:disabled {
+    color: var(--color-border-strong);
+    border-color: var(--color-border);
+    cursor: default;
+  }
+
+  /*
+    Şerit: dört kart görünüyor, kategori sayısı kadar kart var.
+    Kaydırma tamamen CSS — JS yalnızca okları ve sönük durumlarını yönetiyor.
+    `grid-auto-columns` görünen kart sayısını tek yerden belirliyor.
+  */
+  .kartlar {
+    --gorunen: 4;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--gorunen) - 1) * var(--space-5)) / var(--gorunen));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    /* Kart kenarlığı ve odak halkası kırpılmasın diye alttan/üstten nefes. */
+    padding-block: 2px;
+    scrollbar-width: none;
+  }
+
+  .kartlar::-webkit-scrollbar { display: none; }
+
+  .kartlar:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .kart { scroll-snap-align: start; }
+
+  /* Kartın tamamı tek bir link: içinde başka link yok, sarmalayan <a>
+     hem en basit hem klavyede tek durak. */
+  .kart__link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    text-decoration: none;
+    transition: border-color var(--duration-base) var(--ease);
+  }
+
+  .kart__link:hover { border-color: var(--color-border-strong); }
+
+  /* İmza: üst kenardaki kırmızı kesik kenar üzerine gelince soldan açılıyor. */
+  .kart__link::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 2;
+    height: var(--cut-edge);
+    background: var(--red-600);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .kart__link:hover::before,
+  .kart__link:focus-visible::before { transform: scaleX(1); }
+
+  /* Kare: dört kart yan yanayken kart 288px, görsel de 288px oluyor.
+     3:2'de (192px) fotoğraflar kartın içinde bir şerit gibi kalıyordu. */
+  .kart__foto {
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--color-surface-alt);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .kart__foto :global(img) { transition: transform 400ms var(--ease-out); }
+
+  .kart__link:hover .kart__foto :global(img) { transform: scale(1.04); }
+
+  /* Kutuyu dolduracak çözünürlüğü olmayan kareler: kırpma yok.
+     Zemin gri değil beyaz — bu iki fotoğrafın kendi fonu da beyaz. Gri kutu
+     üstünde beyaz fotoğraf, kartın ortasında yüzen bir dikdörtgen gibi
+     duruyordu; beyazda ikisi tek bir alan olarak okunuyor. */
+  .kart__foto--sigdir {
+    background: var(--color-surface);
+  }
+
+  .kart__foto--sigdir :global(img) {
+    object-fit: contain;
+    padding: var(--space-3);
+  }
+
+  .kart__govde {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: 1;
+    padding: var(--space-5) var(--space-5) var(--space-4);
+  }
+
+  .kart__ad {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--navy-900);
+  }
+
+  .kart__not {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  .kart__ayak {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;         /* fotoğraf/metin uzunluğu ne olursa olsun dipte */
+    padding-top: var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+    transition: color var(--duration-base) var(--ease);
+  }
+
+  .kart__link:hover .kart__ayak { color: var(--color-accent); }
+
+  .kart__ok { transition: transform var(--duration-base) var(--ease-out); }
+
+  .kart__link:hover .kart__ok { transform: translateX(3px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kart__foto :global(img) { transition: none; }
+    .kart__link:hover .kart__foto :global(img) { transform: none; }
+  }
+
+  @media (max-width: 1200px) {
+    .kartlar { --gorunen: 3; }
+  }
+
+  @media (max-width: 900px) {
+    .kartlar { --gorunen: 2; }
+  }
+
+  @media (max-width: 640px) {
+    /* 1.15: bir sonraki kartın kenarı görünüyor — şeridin kaydığı
+       oktan değil, kartın kendisinden anlaşılıyor. */
+    .kartlar { --gorunen: 1.15; }
+    .serit__oklar { display: none; }
+  }
+</style>
+
+<script>
+  // Oklar. Kaydırmanın kendisi CSS; bu kod sadece bir "sayfa" ilerletiyor ve
+  // uçlarda düğmeleri söndürüyor.
+  document.querySelectorAll<HTMLElement>('[data-serit]').forEach((serit) => {
+    const oklar = serit.parentElement?.querySelectorAll<HTMLButtonElement>('.ok[data-yon]');
+    if (!oklar?.length) return;
+
+    const azHareket = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function durumuTazele() {
+      // 1px pay: kaydırma değerleri kesirli çıkabiliyor, tam eşitlik tutmuyor.
+      const son = serit.scrollWidth - serit.clientWidth - 1;
+      oklar!.forEach((d) => {
+        const ileri = Number(d.dataset.yon) > 0;
+        d.disabled = ileri ? serit.scrollLeft >= son : serit.scrollLeft <= 1;
+      });
+    }
+
+    oklar.forEach((d) =>
+      d.addEventListener('click', () => {
+        serit.scrollBy({
+          left: serit.clientWidth * Number(d.dataset.yon),
+          behavior: azHareket.matches ? 'auto' : 'smooth',
+        });
+      })
+    );
+
+    serit.addEventListener('scroll', durumuTazele, { passive: true });
+    addEventListener('resize', durumuTazele);
+    durumuTazele();
+  });
+</script>

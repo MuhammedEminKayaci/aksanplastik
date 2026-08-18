@@ -1,0 +1,178 @@
+---
+/**
+ * Ürün galerisi — küçük kareye basınca büyük kare değişiyor.
+ *
+ * JS YOK. Değişimi gizli radio düğmeleri yapıyor: küçük kareler birer
+ * <label>, büyük karedeki fotoğraflar üst üste duruyor ve yalnızca seçili
+ * olan görünüyor. Bunun üç faydası var:
+ *   • Klavye kendiliğinden çalışıyor — radio grubunda ok tuşları geziniyor,
+ *     ekran okuyucu "3 / 4" diye seçim durumunu söylüyor.
+ *   • JS yüklenmeden de galeri çalışıyor.
+ *   • Sayfa başına 20 KB JS bütçesinden hiçbir şey harcamıyor.
+ *
+ * Kadraj 4:3 — kaynak fotoğraflar 1448×1086, yani zaten 4:3. Kare kadrajda
+ * sağdan soldan kırpılıyorlardı; ürünün tamamı görünsün diye orana uyduruldu.
+ */
+import { Image } from 'astro:assets';
+import type { UrunKaresi } from '../../data/urun-gorselleri';
+
+interface Props {
+  kareler: UrunKaresi[];
+  /** Radio grubu adı — aynı sayfada iki galeri olursa çakışmasın. */
+  ad: string;
+}
+
+const { kareler, ad } = Astro.props;
+---
+
+<div class="galeri">
+  {/*
+    Radio'lar kabın ilk çocukları: CSS eşleştirmesi (n. radio → n. fotoğraf)
+    nth-child üzerinden kuruluyor, sıra bozulursa eşleşme de bozulur.
+  */}
+  {
+    kareler.map((k, i) => (
+      <input
+        class="galeri__radyo"
+        type="radio"
+        name={`galeri-${ad}`}
+        id={`galeri-${ad}-${i}`}
+        checked={i === 0}
+        aria-label={`${i + 1}. görsel: ${k.alt}`}
+      />
+    ))
+  }
+
+  <div class="galeri__sahne">
+    {
+      kareler.map((k, i) => (
+        <figure class="galeri__kare">
+          <Image
+            src={k.src}
+            alt={k.alt}
+            widths={[480, 720, 960]}
+            sizes="(max-width: 900px) 92vw, 460px"
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+        </figure>
+      ))
+    }
+  </div>
+
+  {
+    kareler.length > 1 && (
+      <ul class="galeri__kucukler">
+        {kareler.map((k, i) => (
+          <li>
+            <label class="galeri__kucuk" for={`galeri-${ad}-${i}`}>
+              <Image src={k.src} alt="" widths={[120, 240]} sizes="110px" loading="lazy" />
+            </label>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>
+
+<style>
+  .galeri { display: grid; gap: var(--space-3); }
+
+  /* Radio görünmüyor ama odaklanabilir kalıyor — klavye erişimi buradan. */
+  .galeri__radyo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .galeri__sahne {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: var(--cut-edge) solid var(--red-600);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .galeri__kare {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--duration-base) var(--ease),
+      visibility 0s linear var(--duration-base);
+  }
+
+  .galeri__kare :global(img) { width: 100%; height: 100%; object-fit: contain; }
+
+  /*
+    n. radio seçiliyse n. fotoğraf görünüyor. Her satır tam bir seçici;
+    dört fotoğrafa kadar elle yazıldı, altı satır fazlasıyla yeter.
+  */
+  .galeri__radyo:nth-child(1):checked ~ .galeri__sahne .galeri__kare:nth-child(1),
+  .galeri__radyo:nth-child(2):checked ~ .galeri__sahne .galeri__kare:nth-child(2),
+  .galeri__radyo:nth-child(3):checked ~ .galeri__sahne .galeri__kare:nth-child(3),
+  .galeri__radyo:nth-child(4):checked ~ .galeri__sahne .galeri__kare:nth-child(4),
+  .galeri__radyo:nth-child(5):checked ~ .galeri__sahne .galeri__kare:nth-child(5),
+  .galeri__radyo:nth-child(6):checked ~ .galeri__sahne .galeri__kare:nth-child(6) {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .galeri__kucukler {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .galeri__kucuk {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-base) var(--ease),
+      box-shadow var(--duration-base) var(--ease);
+  }
+
+  .galeri__kucuk :global(img) { width: 100%; height: 100%; object-fit: contain; }
+
+  .galeri__kucuk:hover { border-color: var(--color-border-strong); }
+
+  /* Seçili küçük kare: kırmızı çerçeve — sitede kırmızı zaten "aktif durum". */
+  .galeri__radyo:nth-child(1):checked ~ .galeri__kucukler li:nth-child(1) .galeri__kucuk,
+  .galeri__radyo:nth-child(2):checked ~ .galeri__kucukler li:nth-child(2) .galeri__kucuk,
+  .galeri__radyo:nth-child(3):checked ~ .galeri__kucukler li:nth-child(3) .galeri__kucuk,
+  .galeri__radyo:nth-child(4):checked ~ .galeri__kucukler li:nth-child(4) .galeri__kucuk,
+  .galeri__radyo:nth-child(5):checked ~ .galeri__kucukler li:nth-child(5) .galeri__kucuk,
+  .galeri__radyo:nth-child(6):checked ~ .galeri__kucukler li:nth-child(6) .galeri__kucuk {
+    border-color: var(--red-600);
+    box-shadow: inset 0 0 0 1px var(--red-600);
+  }
+
+  /* Klavye odağı görünür olmalı: odak radio'da, halka küçük karede. */
+  .galeri__radyo:nth-child(1):focus-visible ~ .galeri__kucukler li:nth-child(1) .galeri__kucuk,
+  .galeri__radyo:nth-child(2):focus-visible ~ .galeri__kucukler li:nth-child(2) .galeri__kucuk,
+  .galeri__radyo:nth-child(3):focus-visible ~ .galeri__kucukler li:nth-child(3) .galeri__kucuk,
+  .galeri__radyo:nth-child(4):focus-visible ~ .galeri__kucukler li:nth-child(4) .galeri__kucuk,
+  .galeri__radyo:nth-child(5):focus-visible ~ .galeri__kucukler li:nth-child(5) .galeri__kucuk,
+  .galeri__radyo:nth-child(6):focus-visible ~ .galeri__kucukler li:nth-child(6) .galeri__kucuk {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .galeri__kare { transition: none; }
+  }
+</style>

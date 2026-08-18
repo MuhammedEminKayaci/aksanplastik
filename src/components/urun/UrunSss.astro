@@ -1,0 +1,119 @@
+---
+/**
+ * Ürün ve kategori sayfalarındaki SSS bloğu.
+ *
+ * Ana sayfadaki SSS ile aynı davranış — JS yok, `<details>` akordiyonu,
+ * aynı anda tek soru açık. Buradaki fark zemin: ürün sayfası açık zeminde
+ * kalıyor, bölüm sayfanın ritmini bozmuyor.
+ *
+ * Şema (FAQPage) burada üretilmiyor: sayfa kendi <head>'inde tek bir
+ * FAQPage yayınlamalı, bileşen her çağrıldığında bir tane daha basmamalı.
+ */
+interface Props {
+  /** Koleksiyondaki faq dizisi. */
+  sorular: { question: string; answer: string }[];
+  /** Akordiyon grubu adı — aynı sayfada iki blok olursa çakışmasın. */
+  grup?: string;
+  baslik?: string;
+}
+
+const { sorular, grup = 'sss', baslik = 'Sık sorulanlar' } = Astro.props;
+---
+
+{
+  sorular.length > 0 && (
+    <section class="sss" aria-labelledby={`${grup}-baslik`}>
+      <h2 id={`${grup}-baslik`} class="sss__baslik">{baslik}</h2>
+
+      <ul class="sorular">
+        {sorular.map((s) => (
+          <li>
+            <details name={grup} class="soru">
+              <summary>
+                <span class="soru__metin">{s.question}</span>
+                <span class="soru__isaret" aria-hidden="true" />
+              </summary>
+              <p class="soru__cevap">{s.answer}</p>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .sss__baslik {
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-5);
+  }
+
+  .sorular {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .soru { border-bottom: 1px solid var(--color-border); }
+
+  .soru summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .soru summary::-webkit-details-marker { display: none; }
+
+  .soru summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .soru__metin {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    color: var(--navy-900);
+  }
+
+  .soru summary:hover .soru__metin { color: var(--color-accent); }
+
+  .soru__isaret {
+    position: relative;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  .soru__isaret::before,
+  .soru__isaret::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 2px;
+    background: var(--color-structure);
+    transition:
+      transform var(--duration-base) var(--ease),
+      opacity var(--duration-base) var(--ease);
+  }
+
+  .soru__isaret::after { transform: rotate(90deg); }
+
+  .soru[open] .soru__isaret::after { transform: rotate(0deg); opacity: 0; }
+
+  .soru__cevap {
+    max-width: 68ch;
+    padding-bottom: var(--space-5);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+</style>

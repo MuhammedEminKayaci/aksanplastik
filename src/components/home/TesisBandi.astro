@@ -1,0 +1,161 @@
+---
+/**
+ * Ana sayfa — tesis bandı.
+ *
+ * "Üretici farkı" bölümü iddiayı yazıyla kuruyor; bu bant onu gösteriyor ve
+ * hemen ardından gelen "teklife giden üç adım"a nefes bırakıyor. Sayfa şu ana
+ * kadar hero'dan sonra hep metin ve kart; göz dinlenecek bir yer istiyor.
+ *
+ * TAM GENİŞLİK — bilinçli. Sitedeki her blok 1232px'lik kabın içinde
+ * duruyor; bu bandın kenardan kenara taşması sayfada bir "durak" oluşturuyor.
+ * Metin yine kabın hizasında (104px), yani kural bozulmuş olmuyor.
+ *
+ * FOTOĞRAF — aynı bina hero slider'da da görünüyor. İdeali burada üretim
+ * salonundan bir kare olması; elimizde yok.
+ * DOĞRULANACAK: tesis içinden yatay (16:9 ya da daha geniş), en az 1600px
+ * genişliğinde bir fotoğraf. En iyisi ekstrüzyon hattı ya da baskı makinesi —
+ * "burada üretiliyor" cümlesini fotoğrafın kendisi söylemiş olur.
+ * Geldiğinde aşağıdaki import'u değiştirmek yeterli.
+ */
+import { Image } from 'astro:assets';
+import bina from '../../assets/tesis/aksan-plaza-bagcilar-giris.png';
+import { COMPANY } from '../../data/site';
+---
+
+<section class="bant" aria-labelledby="bant-baslik">
+  <div class="bant__foto">
+    <Image
+      src={bina}
+      alt={`Aksan Plastik Ambalaj'ın ${COMPANY.address.district}, ${COMPANY.address.city}'daki tesisi`}
+      widths={[900, 1400, 1672]}
+      sizes="100vw"
+      loading="lazy"
+    />
+  </div>
+
+  <div class="bant__perde" aria-hidden="true"></div>
+
+  <div class="container bant__icerik">
+    <span class="bant__etiket">Tesisimiz</span>
+    <h2 id="bant-baslik">Ürettiğimiz yer burası</h2>
+    <p>
+      {COMPANY.address.district}, {COMPANY.address.city}'daki kendi binamız.
+      Hammaddeden sevkiyata kadar bütün adımlar burada geçiyor —
+      {' '}{COMPANY.foundingYear}'den beri aynı adreste.
+    </p>
+
+    <a class="btn btn--ghost" href="/tr/kurumsal/uretim/">
+      Üretim tesisimizi görün
+      <svg class="btn__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+        <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
+</section>
+
+<style>
+  .bant {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: clamp(340px, 44vh, 440px);
+    overflow: hidden;
+    background: var(--navy-950);
+    /* İmza kenarı iki uçta da: bant sayfadan ayrı bir katman gibi duruyor. */
+    border-block: var(--cut-edge) solid var(--red-600);
+  }
+
+  .bant__foto {
+    position: absolute;
+    inset: 0;
+  }
+
+  .bant__foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Bina sağda; metin solda duracağı için kadraj sağa kaydırıldı. */
+    object-position: 62% 46%;
+  }
+
+  /* Hero'daki perdeyle aynı dil ama daha yumuşak: burada başlık tek satır,
+     fotoğrafın daha çoğu görünebilir. */
+  .bant__perde {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      rgb(16 16 36 / 0.93) 0%,
+      rgb(16 16 36 / 0.86) 40%,
+      rgb(16 16 36 / 0.5) 74%,
+      rgb(16 16 36 / 0.22) 100%
+    );
+  }
+
+  .bant__icerik {
+    position: relative;
+    padding-block: var(--space-7);
+  }
+
+  .bant__etiket {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--navy-200);
+  }
+
+  .bant__etiket::before {
+    content: '';
+    flex-shrink: 0;
+    width: 24px;
+    height: var(--cut-edge);
+    background: var(--red-500);
+  }
+
+  .bant h2 {
+    max-width: 16ch;
+    margin-bottom: var(--space-4);
+    font-size: var(--text-4xl);
+    letter-spacing: -0.03em;
+    color: var(--color-ink-invert);
+  }
+
+  .bant p {
+    max-width: 46ch;
+    margin-bottom: var(--space-6);
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--navy-200);
+  }
+
+  @media (max-width: 640px) {
+    .bant { min-height: clamp(300px, 52vh, 380px); }
+
+    /* Telefonda metin tam genişlikte; perde de dikey çalışıyor. Üst kısım
+       daha açık: orada metin yok, fotoğrafın görüneceği tek yer orası. */
+    .bant__perde {
+      background: linear-gradient(
+        180deg,
+        rgb(16 16 36 / 0.5) 0%,
+        rgb(16 16 36 / 0.8) 32%,
+        rgb(16 16 36 / 0.9) 100%
+      );
+    }
+
+    .bant__foto :global(img) { object-position: 58% 40%; }
+
+    /* Etiket perdenin en açık olduğu üst bölgede: ölçümde navy-200 ile
+       4.04:1'e düşüyordu (12px metin 4.5 istiyor), beyazda 7.2:1.
+       Hero slider'da da aynı sebeple beyaz. */
+    .bant__etiket { color: var(--color-ink-invert); }
+    .bant h2 { font-size: var(--text-3xl); max-width: none; }
+    .bant p { font-size: var(--text-base); }
+    .bant :global(.btn) { width: 100%; }
+  }
+</style>

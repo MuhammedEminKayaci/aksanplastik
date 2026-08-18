@@ -1,0 +1,164 @@
+/**
+ * Tasarım token'ları — tek doğru kaynak.
+ *
+ * Komponentlerde ham değer yazılmaz (`#1a4d8f`, `13px`), hep `var(--...)`.
+ * Kural ve gerekçeler: .claude/skills/tasarim-sistemi/SKILL.md
+ *
+ * Palet logodan ölçülerek türetildi (logo.png piksel analizi):
+ *   lacivert #303060 ve bordo #B01010 — logoda neredeyse eşit ağırlıkta.
+ * Nötrler laciverte doğru soğutuldu; sıcak krem tonu bilinçli olarak yok.
+ *
+ * Renk rolleri: lacivert = yapı ve metin, kırmızı = SADECE eylem ve aktif durum.
+ * Kırmızı her yere dağılırsa "Teklif Al" butonu görünmez olur.
+ */
+
+:root {
+  /* --- Marka --- */
+  --navy-950: #101024;   /* üst şerit — en koyu, en arkada duran katman */
+  --navy-900: #16162e;   /* menü şeridi — sitenin taşıyıcı kütlesi */
+  --navy-800: #22224a;   /* menü hover dolgusu */
+  --navy-700: #303060;   /* logodan birebir */
+  --navy-500: #4a4a85;
+  --navy-300: #9a9ac0;   /* koyu zeminde ikincil metin — 5.9:1 */
+  --navy-200: #c9c9de;
+  --navy-100: #e8e8f2;
+  --navy-050: #f2f2f8;
+
+  /* Koyu zeminde ayırıcı çizgiler — sanayi/şartname tablosu dili. */
+  --rule-on-dark: rgb(255 255 255 / 0.14);
+  --rule-on-dark-soft: rgb(255 255 255 / 0.08);
+
+  --red-800: #7d0c0c;
+  --red-700: #8c0d0d;    /* hover */
+  --red-600: #b01010;    /* logodan birebir — açık zeminde eylem rengi */
+  --red-500: #d92b2b;    /* KOYU zeminde kesik kenar. Logodaki kırmızı lacivert
+                            üzerinde 2.46:1 kalıyor; WCAG grafik öğeler için
+                            3:1 istiyor. Bu ton 3.65:1 veriyor. */
+  --red-100: #fbeaea;
+
+  /* --- Anlamsal renkler --- */
+  --color-ink: #14142b;          /* gövde metni — beyaz üzerinde 15.8:1 */
+  --color-ink-soft: #4a4f6a;     /* ikincil — 7.6:1 */
+  --color-ink-faint: #5f6480;    /* üçüncül — beyaz üzerinde 5.8:1.
+                                    #6f7490 idi ama 4.59:1 ile AA sınırına
+                                    fazla yakındı; 11px etiketlerde riskli. */
+  --color-ink-invert: #ffffff;
+
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5f6fa;  /* bölüm ayrımı */
+  --color-surface-deep: var(--navy-900);
+
+  --color-border: #dfe1ec;
+  --color-border-strong: #b9bdd2;
+  --color-hairline: rgb(48 48 96 / 0.12);
+
+  --color-accent: var(--red-600);       /* beyaz metinle 7.2:1 */
+  --color-accent-hover: var(--red-700);
+  --color-accent-soft: var(--red-100);
+  --color-on-accent: #ffffff;
+
+  --color-structure: var(--navy-700);   /* beyaz üzerinde 12.2:1 */
+  --color-structure-hover: var(--navy-800);
+
+  --color-success: #146c43;
+  --color-warning: #8a5000;
+  --color-danger: var(--red-600);
+
+  /* --- Boşluk: 4px tabanlı ölçek. Ara değer uydurma. --- */
+  --space-1: 0.25rem;   /*  4px */
+  --space-2: 0.5rem;    /*  8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.5rem;    /* 24px */
+  --space-6: 2rem;      /* 32px */
+  --space-7: 3rem;      /* 48px */
+  --space-8: 4rem;      /* 64px */
+  --space-9: 6rem;      /* 96px */
+
+  /* --- Tipografi ---
+     Sora: başlıklar. Geometrik, teknik karakterli, kurumsal ama modern.
+     IBM Plex Sans: gövde. IBM'in mühendislik için çizdirdiği aile —
+     ölçü/mikron tablolarında gerçek üretim verisi hissi veriyor.
+     Üçüncü aile (mono) YOK: tablolarda tabular-nums aynı işi bedavaya yapıyor. */
+  --font-display: 'Sora Variable', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+
+  --text-xs: 0.75rem;     /* 12px — üst şerit, etiket */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px — mobilde altına inme */
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
+
+  --leading-tight: 1.12;
+  --leading-snug: 1.3;
+  --leading-normal: 1.65;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.04em;
+  --tracking-caps: 0.08em;   /* büyük harfli etiketler */
+
+  /* --- Kenar / gölge --- */
+  --radius-sm: 3px;
+  --radius-md: 8px;    /* butonlar, ikon butonları */
+  --radius-lg: 12px;   /* kartlar, kutular */
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(22 22 46 / 0.07);
+  --shadow-md: 0 4px 16px rgb(22 22 46 / 0.09);
+  --shadow-lg: 0 12px 40px rgb(22 22 46 / 0.14);
+
+  /* --- Düzen --- */
+  --container-max: 1280px;
+  --container-narrow: 780px;
+  --measure: 65ch;
+  --gutter: var(--space-5);
+
+  /* --- Header ölçüleri --- */
+  --header-top-h: 38px;
+  --header-main-h: 92px;
+  --header-nav-h: 56px;
+
+  /* --- Hareket: 150–250 ms, sadece transform/opacity --- */
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+
+  /* --- İmza: "kesik kenar" ---
+     Logodaki işaret uçtan görünen bir rulo; sarmalı kesen dik bir kenarı var.
+     O kenarı yapı öğesine çeviriyoruz: aktif menü göstergesi ve mega menü
+     üst kenarı aynı çizgi. Hareket ve durum aynı dili konuşsun diye tek token. */
+  --cut-edge: 3px;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --header-main-h: 72px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: var(--space-4);
+    --header-main-h: 64px;
+    --text-3xl: 1.875rem;
+    --text-4xl: 2.25rem;
+    --text-5xl: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

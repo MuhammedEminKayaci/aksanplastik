@@ -1,0 +1,204 @@
+---
+/**
+ * Ana sayfa — sık sorulan sorular.
+ *
+ * NEDEN BURADA: teklif bandından hemen önce. Alıcının "sorayım mı, boşuna mı"
+ * tereddüdü tam bu noktada oluşuyor; cevaplar formun önündeki engelleri
+ * kaldırıyor. SEO tarafında da FAQPage şemasıyla uzun kuyruk aramaları
+ * ("özel ölçü poşet", "logolu poşet bastırma") bu sayfaya bağlanıyor.
+ *
+ * JS YOK: <details>/<summary> tarayıcının kendi açılır bloğu. Klavyeyle
+ * çalışıyor, ekran okuyucu durumu (açık/kapalı) kendiliğinden bildiriyor,
+ * arama motoru içeriği kapalıyken de okuyor. Bir akordiyon için JS yazmak
+ * hem bütçeden yer alır hem bu davranışları elle yeniden kurmak demektir.
+ *
+ * `name` niteliği: aynı ada sahip <details>'lerden aynı anda yalnızca biri
+ * açık kalıyor (tarayıcının yerleşik akordiyonu). Desteklemeyen tarayıcıda
+ * birden fazlası açık kalabilir — zararsız, içerik yine erişilebilir.
+ *
+ * Soru ve cevaplar `src/data/sss.ts` içinde; JSON-LD de aynı diziden
+ * üretiliyor ki işaretlenen soru ile sayfadaki soru asla ayrışmasın.
+ */
+import { ANA_SAYFA_SSS } from '../../data/sss';
+---
+
+<section class="section sss" aria-labelledby="sss-baslik">
+  <div class="container sss__grid">
+    <div class="sec-head sec-head--dark sss__intro">
+      <span class="sec-head__label">Sık sorulanlar</span>
+      <h2 id="sss-baslik">Merak edilenler</h2>
+      {/* "Aynı gün dönüyoruz" gibi bir söz bilerek YOK: dönüş süresi
+          firmadan doğrulanmadı, SSS'de verilen sözün karşılığı satışta
+          çıkıyor. */}
+      <p>
+        Teklif istemeden önce en çok sorulanlar. Cevabını bulamadığınız bir şey
+        varsa yazabilir ya da arayabilirsiniz.
+      </p>
+    </div>
+
+    <ul class="sorular">
+      {
+        ANA_SAYFA_SSS.map((s) => (
+          <li>
+            <details name="sss" class="soru">
+              <summary>
+                <span class="soru__metin">{s.soru}</span>
+                <span class="soru__isaret" aria-hidden="true" />
+              </summary>
+
+              <div class="soru__cevap">
+                <p>{s.cevap}</p>
+                {s.baglanti && (
+                  <a href={s.baglanti.href}>
+                    {s.baglanti.metin}
+                    <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+                      <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </a>
+                )}
+              </div>
+            </details>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /*
+    Koyu bölüm — sitenin standart koyu yüzeyi (navy-900), Üretim sayfasındaki
+    üretim akışı bandıyla aynı ton.
+    Üstteki kırmızı kenar beyazdan koyuya geçişi işaretliyor; red-600 değil
+    red-500, çünkü logodaki kırmızı bu zeminde 2.46:1'de kalıyor (grafik
+    öğeler için 3:1 gerekiyor), red-500 3.65:1 veriyor. Footer'daki teklif
+    bandının kenarıyla da aynı ton.
+  */
+  .section {
+    padding-block: var(--space-8);
+    background: var(--color-surface-deep);
+    border-top: var(--cut-edge) solid var(--red-500);
+  }
+
+  /* Başlık solda sabit, sorular sağda: liste uzadıkça başlık ekranda
+     bağlam olarak kalıyor ve sayfa tek sütun hâlinde uzamıyor. */
+  .sss__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+    gap: var(--space-8) var(--space-7);
+    align-items: start;
+  }
+
+  .sss__intro { margin-bottom: 0; }
+
+  .sorular {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule-on-dark);
+  }
+
+  .soru { border-bottom: 1px solid var(--rule-on-dark); }
+
+  .soru summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
+    cursor: pointer;
+    list-style: none;   /* varsayılan üçgen yerine kendi işaretimiz */
+  }
+
+  .soru summary::-webkit-details-marker { display: none; }
+
+  /* Odak halkası koyu zeminde kırmızı değil beyaz: kırmızı bu zeminde
+     3.10:1'de kalıyor, odak göstergesi için yetmez. */
+  .soru summary:focus-visible {
+    outline: 2px solid var(--color-ink-invert);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .soru__metin {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-ink-invert);
+  }
+
+  /* Artı/eksi işareti iki çizgiden: açıkken dikey olan kayboluyor.
+     Yalnızca transform ve opacity — düzen hesabı tetiklenmiyor. */
+  .soru__isaret {
+    position: relative;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  .soru__isaret::before,
+  .soru__isaret::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 2px;
+    background: var(--navy-300);
+    transition:
+      transform var(--duration-base) var(--ease),
+      opacity var(--duration-base) var(--ease),
+      background var(--duration-base) var(--ease);
+  }
+
+  /* Üzerine gelince işaret beyaza çıkıyor; başlık zaten beyaz olduğu için
+     renk değiştirecek yer burası. */
+  .soru summary:hover .soru__isaret::before,
+  .soru summary:hover .soru__isaret::after,
+  .soru[open] .soru__isaret::before {
+    background: var(--color-ink-invert);
+  }
+
+  .soru__isaret::after { transform: rotate(90deg); }
+
+  .soru[open] .soru__isaret::after {
+    transform: rotate(0deg);
+    opacity: 0;
+  }
+
+  .soru__cevap {
+    padding-bottom: var(--space-5);
+    max-width: 62ch;
+  }
+
+  .soru__cevap p {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--navy-200);
+  }
+
+  .soru__cevap a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    min-height: auto;
+    padding-block: var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    /* Koyu zeminde kırmızı olamaz: logodaki kırmızı burada 2.46:1, açık
+       tonu (red-500) bile 3.65:1 — metin için 4.5 gerekiyor. Beyaz link,
+       eylem sinyalini oktan alıyor. */
+    color: var(--color-ink-invert);
+    text-decoration: none;
+  }
+
+  .soru__cevap a:hover { text-decoration: underline; }
+
+  @media (max-width: 900px) {
+    .sss__grid { grid-template-columns: 1fr; gap: var(--space-6); }
+  }
+</style>

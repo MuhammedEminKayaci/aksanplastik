@@ -1,0 +1,76 @@
+---
+/**
+ * Her sayfanın <head> sözleşmesi. Meta etiketleri sayfalara elle yazılmaz —
+ * elle yazılan er ya da geç unutulur, burada unutulamaz.
+ */
+import { IS_LIVE, LOCALES, DEFAULT_LOCALE, absoluteUrl } from '../../data/site';
+
+interface Props {
+  /** 50–60 karakter. Anahtar kelime başta. " | Aksan Ambalaj" otomatik eklenir. */
+  title: string;
+  /** 140–160 karakter. Bir fayda + bir eylem çağrısı. */
+  description: string;
+  /** OG görseli, site köküne göre yol. 1200×630 olmalı. */
+  image?: string;
+  /** Teşekkür/sonuç sayfaları gibi indekslenmemesi gerekenler için. */
+  noindex?: boolean;
+  /** Blog yazılarında 'article'. */
+  ogType?: 'website' | 'article';
+  lang?: string;
+}
+
+const {
+  title,
+  description,
+  image = '/og-default.jpg',
+  noindex = false,
+  ogType = 'website',
+  lang = DEFAULT_LOCALE,
+} = Astro.props;
+
+const fullTitle = title.includes('Aksan') ? title : `${title} | Aksan Ambalaj`;
+const canonical = absoluteUrl(Astro.url.pathname);
+const ogImage = absoluteUrl(image);
+
+// Site canlı değilken hiçbir şey indekslenmemeli.
+const robots = !IS_LIVE || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+
+// Şu an tek dil var; yapı hazır dursun ki /en/ eklendiğinde tek satır değişmesin.
+const localePath = (locale: string) =>
+  absoluteUrl(Astro.url.pathname.replace(`/${DEFAULT_LOCALE}/`, `/${locale}/`));
+
+if (import.meta.env.DEV) {
+  if (fullTitle.length > 65) console.warn(`[seo] title uzun (${fullTitle.length}): ${canonical}`);
+  if (description.length > 165) console.warn(`[seo] description uzun (${description.length}): ${canonical}`);
+  if (description.length < 100) console.warn(`[seo] description kısa (${description.length}): ${canonical}`);
+}
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robots} />
+<link rel="canonical" href={canonical} />
+
+{LOCALES.map((locale) => (
+  <link rel="alternate" hreflang={locale === 'tr' ? 'tr-TR' : locale} href={localePath(locale)} />
+))}
+<link rel="alternate" hreflang="x-default" href={localePath(DEFAULT_LOCALE)} />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:site_name" content="Aksan Ambalaj" />
+<meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : lang} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />

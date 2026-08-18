@@ -1,0 +1,249 @@
+---
+/**
+ * Blog yazısı.
+ *
+ * Slug frontmatter'dan geliyor, dosya adından değil: dosya adı değişse bile
+ * yayınlanmış URL sabit kalıyor (slug bir kez yayınlandıktan sonra değişmez —
+ * .claude/skills/seo-teknik/references/301-yonlendirme.md).
+ *
+ * `relatedTo` her yazıda zorunlu; yazının beslediği ürün/kategori sayfasına
+ * link buradan çıkıyor. Küme mantığı: yazı sayfayı yukarı çeker, sayfa da
+ * yazıya bağlam verir.
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { article, breadcrumb } from '../../../lib/schema';
+import { CATEGORIES } from '../../../data/navigation';
+
+export async function getStaticPaths() {
+  const yazilar = await getCollection('blog', ({ data }) => !data.draft);
+  return yazilar.map((yazi) => ({ params: { slug: yazi.data.slug }, props: { yazi } }));
+}
+
+const { yazi } = Astro.props;
+const { Content } = await render(yazi);
+const d = yazi.data;
+const yol = `/tr/blog/${d.slug}/`;
+
+const crumbs = breadcrumb([
+  { name: 'Ana Sayfa', path: '/tr/' },
+  { name: 'Blog', path: '/tr/blog/' },
+  { name: d.title, path: yol },
+]);
+
+/** relatedTo yollarını menüdeki adlarla eşleştir — elle ad yazmaya gerek yok. */
+const bagliSayfalar = d.relatedTo.map((href) => {
+  const kategori = CATEGORIES.find((k) => k.href === href);
+  const urun = CATEGORIES.flatMap((k) => k.products).find((u) => u.href === href);
+  return { href, ad: kategori?.name ?? urun?.name ?? 'Ürün sayfası' };
+});
+
+const tarihBicimi = new Intl.DateTimeFormat('tr-TR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<BaseLayout
+  title={d.seoTitle.replace(' | Aksan Ambalaj', '')}
+  description={d.seoDescription}
+  ogType="article"
+  schema={[
+    crumbs,
+    article({
+      headline: d.title,
+      description: d.seoDescription,
+      path: yol,
+      datePublished: d.publishedAt.toISOString(),
+      dateModified: d.updatedAt?.toISOString(),
+      author: d.author,
+      // Yazar kurum adı olduğu sürece Person işaretlemek yanlış veri olur.
+      authorType: 'Organization',
+    }),
+  ]}
+>
+  <article class="yazi">
+    <header class="hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="Sayfa yolu">
+          <a href="/tr/">Ana Sayfa</a>
+          <span aria-hidden="true">/</span>
+          <a href="/tr/blog/">Blog</a>
+          <span aria-hidden="true">/</span>
+          <span>{d.title}</span>
+        </nav>
+
+        <h1>{d.title}</h1>
+
+        <p class="kunye">
+          <time datetime={d.publishedAt.toISOString()}>{tarihBicimi.format(d.publishedAt)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{d.author}</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="container govde">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside class="yan" aria-labelledby="ilgili-baslik">
+        <h2 id="ilgili-baslik" class="yan__baslik">İlgili ürünler</h2>
+        <ul class="yan__liste">
+          {bagliSayfalar.map((s) => (
+            <li>
+              <a href={s.href}>
+                {s.ad}
+                <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+                  <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <p class="yan__not">
+          Ölçü ve adedi yazın, teklif verelim.
+        </p>
+        <a class="btn btn--accent yan__btn" href="/tr/iletisim/#teklif">
+          Teklif Al
+          <svg class="btn__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+            <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .hero { padding-block: var(--space-7) var(--space-6); }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-6);
+  }
+
+  .crumbs a { color: var(--color-structure); text-decoration: none; min-height: auto; }
+  .crumbs a:hover { text-decoration: underline; }
+
+  .hero h1 {
+    max-width: 22ch;
+    font-size: var(--text-4xl);
+    letter-spacing: -0.03em;
+    margin-bottom: var(--space-4);
+  }
+
+  .kunye {
+    display: flex;
+    gap: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  .govde {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: var(--space-8) var(--space-8);
+    padding-bottom: var(--space-9);
+  }
+
+  /* Yazı gövdesi — okuma ölçüsü 68ch'i geçmiyor. */
+  .prose { max-width: 68ch; }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+    margin-bottom: var(--space-5);
+  }
+
+  .prose :global(h2) {
+    margin-top: var(--space-7);
+    margin-bottom: var(--space-4);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+  }
+
+  .prose :global(h3) {
+    margin-top: var(--space-6);
+    margin-bottom: var(--space-3);
+    font-size: var(--text-lg);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) { padding-left: var(--space-5); }
+  .prose :global(li) { margin-bottom: var(--space-2); }
+  .prose :global(strong) { color: var(--color-ink); font-weight: var(--weight-semibold); }
+  .prose :global(a) { color: var(--color-accent); }
+
+  /* Yan sütun yapışkan: uzun yazıda teklif butonu ekranda kalıyor.
+     `top` değeri yapışkan menü şeridinin altına denk geliyor. */
+  .yan {
+    position: sticky;
+    top: calc(var(--header-nav-h) + var(--space-5));
+    align-self: start;
+    padding-top: var(--space-5);
+    border-top: var(--cut-edge) solid var(--navy-900);
+  }
+
+  .yan__baslik {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-4);
+  }
+
+  .yan__liste { margin: 0 0 var(--space-6); padding: 0; list-style: none; }
+
+  .yan__liste li { border-bottom: 1px solid var(--color-border); }
+
+  .yan__liste a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    min-height: auto;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+    text-decoration: none;
+  }
+
+  .yan__liste a:hover { color: var(--color-accent); }
+
+  .yan__not {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+
+  .yan__btn { width: 100%; }
+
+  @media (max-width: 900px) {
+    .govde { grid-template-columns: 1fr; }
+    .yan { position: static; }
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: var(--text-3xl); max-width: none; }
+  }
+</style>

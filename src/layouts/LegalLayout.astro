@@ -1,0 +1,158 @@
+---
+/**
+ * Yasal metin sayfaları için ortak düzen.
+ *
+ * Bu sayfalar hukuki içerik taşıyor. Buradaki metinler KVKK (6698) ve ilgili
+ * mevzuatın genel yapısına uygun TASLAKTIR; firmanın kendi süreçlerine göre
+ * gözden geçirilip onaylanması gerekir. Gözden geçirilmemiş metinler
+ * `taslak` bayrağıyla sayfanın başında açıkça uyarı gösterir.
+ */
+import BaseLayout from './BaseLayout.astro';
+import { breadcrumb } from '../lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  seoTitle: string;
+  guncelleme: string;
+  /** Firma hukuk onayından geçince false yapılacak. */
+  taslak?: boolean;
+}
+
+const { title, description, seoTitle, guncelleme, taslak = true } = Astro.props;
+
+const crumbs = breadcrumb([
+  { name: 'Ana Sayfa', path: '/tr/' },
+  { name: title, path: Astro.url.pathname },
+]);
+---
+
+<BaseLayout title={seoTitle} description={description} schema={crumbs}>
+  <article class="legal">
+    <div class="container legal__inner">
+      <nav class="legal__crumbs" aria-label="Sayfa yolu">
+        <a href="/tr/">Ana Sayfa</a>
+        <span aria-hidden="true">/</span>
+        <span>{title}</span>
+      </nav>
+
+      <h1>{title}</h1>
+      <p class="legal__meta">Son güncelleme: {guncelleme}</p>
+
+      {taslak && (
+        <aside class="legal__notice" role="note">
+          <strong>Taslak metin.</strong> Bu sayfa mevzuatın genel yapısına uygun bir
+          taslaktır. Yayına alınmadan önce firmanın veri işleme süreçlerine göre
+          gözden geçirilmeli ve hukuki onaydan geçirilmelidir.
+          <code>src/pages/tr/</code> altındaki ilgili dosyada <code>taslak={'{false}'}</code>
+          yapıldığında bu uyarı kalkar.
+        </aside>
+      )}
+
+      <div class="legal__body prose">
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal__inner {
+    max-width: 860px;
+    padding-block: var(--space-8) var(--space-9);
+  }
+
+  .legal__crumbs {
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-5);
+  }
+
+  .legal__crumbs a {
+    color: var(--color-structure);
+    text-decoration: none;
+    min-height: auto;
+  }
+
+  .legal__crumbs a:hover { text-decoration: underline; }
+
+  .legal h1 {
+    font-size: var(--text-3xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .legal__meta {
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-6);
+  }
+
+  .legal__notice {
+    padding: var(--space-4) var(--space-5);
+    background: var(--red-100);
+    border-left: var(--cut-edge) solid var(--red-600);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    margin-bottom: var(--space-7);
+  }
+
+  .legal__notice code {
+    font-size: 0.9em;
+    background: rgb(255 255 255 / 0.6);
+    padding: 1px 5px;
+    border-radius: var(--radius-sm);
+  }
+
+  .legal__body :global(h2) {
+    font-size: var(--text-xl);
+    margin-top: var(--space-7);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .legal__body :global(h3) {
+    font-size: var(--text-lg);
+    margin-top: var(--space-5);
+    margin-bottom: var(--space-2);
+  }
+
+  .legal__body :global(p),
+  .legal__body :global(li) {
+    color: var(--color-ink-soft);
+    margin-bottom: var(--space-3);
+  }
+
+  .legal__body :global(ul),
+  .legal__body :global(ol) {
+    margin: 0 0 var(--space-4);
+    padding-inline-start: var(--space-5);
+  }
+
+  .legal__body :global(li) { margin-bottom: var(--space-2); }
+
+  .legal__body :global(table) {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .legal__body :global(th),
+  .legal__body :global(td) {
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .legal__body :global(th) {
+    background: var(--navy-050);
+    font-family: var(--font-display);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+  }
+
+  .legal__body :global(a) { color: var(--color-structure); }
+</style>

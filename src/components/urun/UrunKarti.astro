@@ -1,0 +1,126 @@
+---
+/**
+ * Ürün / kategori kartı — ürün sayfalarında ve hub'da kullanılıyor.
+ *
+ * Ana sayfadaki kategori kartıyla aynı görsel dilde ama daha yalın: burada
+ * kart zaten bir liste içinde, tanıtım cümlesi kısa tutuluyor.
+ */
+import UrunGorseli from './UrunGorseli.astro';
+
+interface Props {
+  ad: string;
+  href: string;
+  not?: string;
+  sizes?: string;
+  oncelikli?: boolean;
+}
+
+const { ad, href, not, sizes = '300px', oncelikli = false } = Astro.props;
+---
+
+<li class="kart">
+  <a class="kart__link" href={href}>
+    <span class="kart__foto">
+      <UrunGorseli href={href} sizes={sizes} oncelikli={oncelikli} />
+    </span>
+
+    <span class="kart__govde">
+      <span class="kart__ad">{ad}</span>
+      {not && <span class="kart__not">{not}</span>}
+      <span class="kart__ayak">
+        <span>İncele</span>
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+          <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+    </span>
+  </a>
+</li>
+
+<style>
+  .kart { display: flex; }
+
+  .kart__link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    text-decoration: none;
+    transition: border-color var(--duration-base) var(--ease);
+  }
+
+  .kart__link:hover { border-color: var(--color-border-strong); }
+
+  .kart__link::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 2;
+    height: var(--cut-edge);
+    background: var(--red-600);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .kart__link:hover::before,
+  .kart__link:focus-visible::before { transform: scaleX(1); }
+
+  .kart__foto {
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .kart__foto :global(img) { transition: transform 400ms var(--ease-out); }
+  .kart__link:hover .kart__foto :global(img) { transform: scale(1.04); }
+
+  .kart__govde {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: 1;
+    padding: var(--space-5) var(--space-5) var(--space-4);
+  }
+
+  .kart__ad {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--navy-900);
+  }
+
+  .kart__not {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  .kart__ayak {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+    transition: color var(--duration-base) var(--ease);
+  }
+
+  .kart__link:hover .kart__ayak { color: var(--color-accent); }
+
+  .kart__ayak svg { transition: transform var(--duration-base) var(--ease-out); }
+  .kart__link:hover .kart__ayak svg { transform: translateX(3px); }
+</style>

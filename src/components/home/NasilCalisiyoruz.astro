@@ -1,0 +1,174 @@
+---
+/**
+ * Ana sayfa — teklif süreci.
+ *
+ * Sayfanın sonundaki teklif bandına basacak kişi, basmadan önce ne olacağını
+ * bilmiyor: ne göndereceğini, karşılığında ne alacağını, sonra ne olduğunu.
+ * B2B'de teklif formunu boş bırakma sebeplerinin başında bu belirsizlik var.
+ *
+ * Numaralandırma burada gerçek bir sıra bildiriyor — adımlar birbirinin
+ * önkoşulu. Üretim sayfasındaki altı adımlık akıştan farkı: o üretimin
+ * içindeki fiziksel süreç, bu alıcının göreceği süreç.
+ *
+ * DOĞRULANACAK — firmadan gelince bu bölüm çok güçlenir:
+ *   • Tekliflerin ortalama dönüş süresi ("aynı gün", "24 saat içinde" gibi)
+ *   • Minimum sipariş adedi (baskılı / baskısız ayrı olabilir)
+ *   • Numune gönderimi yapılıyor mu, şartı ne
+ * Hiçbiri tahminle yazılmadı; söz vermek en kolay bozulan şey.
+ */
+import { COMPANY } from '../../data/site';
+
+const adimlar = [
+  {
+    baslik: 'Ölçü ve adedi iletin',
+    metin:
+      'Ne kullandığınızı, en × boy ölçüsünü ve tahmini adedi yazın. Baskı olacaksa tasarım dosyanız varsa belirtin — listede olmayan ambalajlar için de yazabilirsiniz.',
+  },
+  {
+    baslik: 'Teklifi alın',
+    metin:
+      'Ürünün cinsine, ölçüsüne, kalınlığına ve adede göre fiyat çıkarıyoruz. Elinizde kullandığınız ambalajdan numune varsa, fotoğrafı bu adımı kısaltıyor.',
+  },
+  {
+    baslik: 'Üretim ve sevkiyat',
+    metin:
+      'Onaydan sonra ürün Bağcılar\'daki kendi tesisimizde üretiliyor. Teslim süresi ürünün cinsine, adede ve baskı olup olmamasına göre değişiyor.',
+  },
+];
+---
+
+<section class="section surec" aria-labelledby="surec-baslik">
+  <div class="container">
+    <div class="sec-head">
+      <span class="sec-head__label">Nasıl çalışıyoruz</span>
+      <h2 id="surec-baslik">Teklife giden üç adım</h2>
+      <p>
+        Karmaşık bir süreç değil. Ölçüyü ve adedi bilmemiz yeterli; gerisini
+        birlikte netleştiriyoruz.
+      </p>
+    </div>
+
+    <ol class="adimlar">
+      {
+        adimlar.map((a, i) => (
+          <li class="adim">
+            {/* Nokta, sütunları boydan boya geçen çizginin üstünde duruyor:
+                üç kutu değil, tek bir hat okunuyor. */}
+            <span class="adim__nokta" aria-hidden="true" />
+            <span class="adim__no">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="adim__baslik">{a.baslik}</h3>
+            <p class="adim__metin">{a.metin}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="surec__alt">
+      Ölçüden emin değil misiniz?{' '}
+      <a href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a>'yi arayıp
+      tarif etmeniz de yeterli.
+    </p>
+  </div>
+</section>
+
+<style>
+  .section { padding-block: var(--space-8); }
+
+  .adimlar {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Adımları birbirine bağlayan hat: ilk noktanın merkezinden başlayıp son
+     noktanın merkezinde bitiyor. Kabın kenarına kadar uzatılınca üçüncü
+     adımdan sonra devam edecekmiş gibi duruyordu.
+     Sağ pay = bir sütun genişliği eksi noktanın yarıçapı. */
+  .adimlar::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: calc((100% - 2 * var(--space-6)) / 3 - 8px);
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  .adim {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .adim__nokta {
+    width: 17px;
+    height: 17px;
+    margin-bottom: var(--space-5);
+    background: var(--color-surface);
+    border: var(--cut-edge) solid var(--red-600);
+    border-radius: var(--radius-full);
+  }
+
+  .adim__no {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-ink-faint);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: var(--space-2);
+  }
+
+  .adim__baslik {
+    font-size: var(--text-lg);
+    letter-spacing: var(--tracking-tight);
+    margin-bottom: var(--space-3);
+  }
+
+  .adim__metin {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  .surec__alt {
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+
+  .surec__alt a {
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .adimlar { grid-template-columns: 1fr; gap: var(--space-6); }
+
+    /* Tek sütunda hat dikey. Tek parça çizgi yerine her adımdan bir sonrakine
+       uzanan parçalar: son adımın altına sarkmıyor, hatta nerede biteceğini
+       hesaplamak gerekmiyor. */
+    .adimlar::before { display: none; }
+
+    .adim { padding-left: var(--space-6); }
+
+    .adim:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      bottom: calc(-1 * var(--space-6));
+      width: 1px;
+      background: var(--color-border);
+    }
+
+    .adim__nokta { position: absolute; left: 0; top: 0; margin: 0; }
+  }
+</style>

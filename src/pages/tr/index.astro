@@ -1,0 +1,46 @@
+---
+/**
+ * Ana sayfa.
+ *
+ * Akış, ambalaj arayan birinin sorularını sırayla cevaplıyor:
+ *   ne üretiyorsunuz  → ürün grupları
+ *   neden sizden alayım → üretici farkı
+ *   gerçekten öyle mi  → tesis bandı (iddiayı fotoğrafla gösteriyor)
+ *   nasıl ilerliyor    → teklife giden üç adım
+ *   aklımda soru var  → sık sorulanlar
+ *   daha çok bilmek istiyorum → blog şeridi
+ *   → footer'daki teklif bandı
+ *
+ * H1 slider'ın ilk slaytında; diğer slaytların başlığı görsel olarak aynı
+ * ama <p>, sayfada tek H1 olsun diye.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroSlider from '../../components/home/HeroSlider.astro';
+import UrunGruplari from '../../components/home/UrunGruplari.astro';
+import UreticiFarki from '../../components/home/UreticiFarki.astro';
+import TesisBandi from '../../components/home/TesisBandi.astro';
+import NasilCalisiyoruz from '../../components/home/NasilCalisiyoruz.astro';
+import Sss from '../../components/home/Sss.astro';
+import BlogSeridi from '../../components/home/BlogSeridi.astro';
+import { organization, website, faqPage } from '../../lib/schema';
+import { ANA_SAYFA_SSS } from '../../data/sss';
+---
+
+<BaseLayout
+  title="Plastik Ambalaj ve Poşet Üreticisi"
+  description="2001'den beri İstanbul Bağcılar'daki kendi tesisimizde baskılı poşet, kargo poşeti, şrink naylon ve endüstriyel ambalaj üretiyoruz. Ölçü ve adet belirtin, teklif verelim."
+  schema={[
+    organization(),
+    website(),
+    // Şema, sayfada GÖRÜNEN sorularla birebir aynı diziden üretiliyor.
+    faqPage(ANA_SAYFA_SSS.map((s) => ({ question: s.soru, answer: s.cevap }))),
+  ]}
+>
+  <HeroSlider />
+  <UrunGruplari />
+  <UreticiFarki />
+  <TesisBandi />
+  <NasilCalisiyoruz />
+  <Sss />
+  <BlogSeridi />
+</BaseLayout>

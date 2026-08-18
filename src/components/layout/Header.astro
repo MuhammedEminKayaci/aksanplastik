@@ -1,0 +1,296 @@
+---
+/**
+ * Header — üç kat: güven şeridi, ana bar, menü.
+ *
+ * Menü katı sayfa kayınca üste sabitleniyor ve "Teklif Al" o anda beliriyor;
+ * böylece birincil eylem sayfanın her yerinden bir tık uzakta kalıyor.
+ */
+import TopBar from './TopBar.astro';
+import MainBar from './MainBar.astro';
+import SiteNav from './SiteNav.astro';
+import MobileMenu from './MobileMenu.astro';
+import SearchOverlay from '../search/SearchOverlay.astro';
+---
+
+<div class="nav-sentinel" aria-hidden="true"></div>
+
+<header class="site-header" data-header>
+  <TopBar />
+  <MainBar />
+  <SiteNav />
+</header>
+
+<MobileMenu />
+<SearchOverlay />
+
+<style>
+  /* Header'ın tamamı yapışkan, ama negatif `top` ile: üst şerit ve ana bar
+     yukarı kayıp gözden çıkıyor, menü katı tam tepede duruyor. Böylece
+     "Teklif Al" sayfanın her yerinden bir tık uzakta kalıyor.
+
+     Yapışmayı nav'a vermek işe yaramıyor: sticky öğe yalnızca ebeveyninin
+     kutusu içinde yapışır, header 176px olduğu için nav hiç sabitlenmezdi.
+     Header'ın ebeveyni <body> olduğundan burada sınır yok. */
+  .site-header {
+    position: sticky;
+    top: calc(-1 * (var(--header-top-h) + var(--header-main-h)));
+    z-index: 50;
+
+    /* Kendi kompozit katmanına alınıyor. Yapışkan bir header, katmana
+       alınmadığında her kaydırma karesinde altındaki içerikle birlikte
+       yeniden boyanıyor — kaydırmada takılma hissinin en yaygın sebebi bu.
+       Katman promosyonu bu işi GPU'ya taşıyor. */
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* Sensörün yüksekliği = üst şerit + ana bar. Görünürden çıktığı an,
+     o iki kat tam olarak yukarı kaymış ve menü tepeye yapışmış demektir.
+     1px'lik sensörle "yapıştı" sinyali sayfa 1px kayar kaymaz geliyordu;
+     ana bar hâlâ ekranda dururken menüdeki Teklif Al beliriyor, ekranda
+     aynı anda iki buton oluyordu.
+     Negatif margin ile düzeni etkilemiyor, sadece ölçüm için var. */
+  .nav-sentinel {
+    height: calc(var(--header-top-h) + var(--header-main-h));
+    margin-bottom: calc(-1 * (var(--header-top-h) + var(--header-main-h)));
+    pointer-events: none;
+  }
+
+  /* Mobilde menü katı yok; header'ı sabitlemenin anlamı kalmıyor. */
+  @media (max-width: 860px) {
+    .site-header {
+      position: relative;
+      top: auto;
+    }
+  }
+</style>
+
+<script>
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EXIT_MS = REDUCED ? 0 : 200;
+
+  /** hidden + geçiş birlikte çalışmaz: önce göster, sonraki karede aç. */
+  function show(el: HTMLElement) {
+    el.hidden = false;
+    requestAnimationFrame(() => el.classList.add('is-open'));
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  function hide(el: HTMLElement) {
+    el.classList.remove('is-open');
+    document.documentElement.style.overflow = '';
+    window.setTimeout(() => {
+      el.hidden = true;
+    }, EXIT_MS);
+  }
+
+  /* ---------------------------------------------------------------- menü */
+  const triggers = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-nav-trigger]')
+  );
+
+  let openTimer = 0;
+  let closeTimer = 0;
+
+  function closePanels(except?: HTMLElement) {
+    for (const t of triggers) {
+      const panel = document.getElementById(t.dataset.navTrigger!);
+      if (!panel || panel === except) continue;
+      panel.classList.remove('is-open');
+      t.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function openPanel(trigger: HTMLButtonElement) {
+    const panel = document.getElementById(trigger.dataset.navTrigger!);
+    if (!panel) return;
+    closePanels(panel);
+    panel.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  for (const trigger of triggers) {
+    const panel = document.getElementById(trigger.dataset.navTrigger!);
+    if (!panel) continue;
+
+    trigger.addEventListener('click', () => {
+      window.clearTimeout(openTimer);
+      window.clearTimeout(closeTimer);
+      const open = trigger.getAttribute('aria-expanded') === 'true';
+      if (open) closePanels();
+      else openPanel(trigger);
+    });
+
+    // Fare kullanıcısında üzerine gelince açılsın; dokunmatikte tıklama zaten
+    // yeterli ve hover taklidi çift dokunma sorunu çıkarıyor.
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const wrap = trigger.closest('li') ?? trigger;
+
+      // Niyet gecikmesi: imleç "ÜRÜNLER"in üzerinden geçip gidiyorsa menü
+      // açılmamalı. Kapanışta daha uzun bekliyoruz ki fare tetikleyiciden
+      // panele çaprazlama giderken menü elden kaçmasın.
+      const enter = () => {
+        window.clearTimeout(closeTimer);
+        openTimer = window.setTimeout(() => openPanel(trigger), 120);
+      };
+      const leave = () => {
+        window.clearTimeout(openTimer);
+        closeTimer = window.setTimeout(() => closePanels(), 180);
+      };
+
+      for (const el of [wrap, panel]) {
+        el.addEventListener('mouseenter', enter);
+        el.addEventListener('mouseleave', leave);
+      }
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const openTrigger = triggers.find((t) => t.getAttribute('aria-expanded') === 'true');
+    if (openTrigger) {
+      closePanels();
+      openTrigger.focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as Element;
+    if (!target.closest('[data-nav-panel]') && !target.closest('[data-nav-trigger]')) {
+      closePanels();
+    }
+  });
+
+  // Klavyeyle menüden çıkıldığında panel açık kalmamalı.
+  document.querySelector('.sitenav')?.addEventListener('focusout', (e) => {
+    const next = (e as FocusEvent).relatedTarget as Node | null;
+    if (next && !(e.currentTarget as Node).contains(next)) closePanels();
+  });
+
+  /* ------------------------------------------------------- sabitlenme */
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const sentinel = document.querySelector('.nav-sentinel');
+
+  if (header && sentinel && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      ([entry]) => header.classList.toggle('is-stuck', !entry.isIntersecting),
+      { threshold: 0 }
+    ).observe(sentinel);
+  }
+
+  /* ----------------------------------------------------- mobil çekmece */
+  const drawer = document.querySelector<HTMLElement>('[data-drawer]');
+  const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+
+  if (drawer && menuToggle) {
+    const openDrawer = () => {
+      show(drawer);
+      menuToggle.setAttribute('aria-expanded', 'true');
+      drawer.querySelector<HTMLElement>('.drawer__close')?.focus();
+    };
+
+    const closeDrawer = () => {
+      hide(drawer);
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.focus();
+    };
+
+    menuToggle.addEventListener('click', () =>
+      menuToggle.getAttribute('aria-expanded') === 'true' ? closeDrawer() : openDrawer()
+    );
+
+    for (const el of drawer.querySelectorAll('[data-drawer-close]')) {
+      el.addEventListener('click', closeDrawer);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
+    });
+  }
+
+  /* ------------------------------------------------------------- arama */
+  const search = document.querySelector<HTMLElement>('[data-search]');
+  const searchInput = document.querySelector<HTMLInputElement>('[data-search-input]');
+  const results = document.querySelector<HTMLElement>('[data-search-results]');
+
+  if (search && searchInput && results) {
+    let pagefind: any = null;
+    let loading = false;
+    let lastOpener: HTMLElement | null = null;
+
+    /** Arama motoru ilk açılışta yükleniyor — ilk sayfa yükünde 0 KB. */
+    async function loadEngine() {
+      if (pagefind || loading) return;
+      loading = true;
+      try {
+        const path = '/pagefind/pagefind.js';
+        pagefind = await import(/* @vite-ignore */ path);
+        await pagefind.init();
+      } catch {
+        pagefind = null;
+        results!.innerHTML =
+          '<p class="search-hint">Arama dizini yalnızca yayınlanmış sitede çalışıyor.</p>';
+      } finally {
+        loading = false;
+      }
+    }
+
+    const openSearch = (opener: HTMLElement) => {
+      lastOpener = opener;
+      show(search);
+      searchInput.focus();
+      void loadEngine();
+    };
+
+    const closeSearch = () => {
+      hide(search);
+      lastOpener?.focus();
+    };
+
+    for (const btn of document.querySelectorAll<HTMLElement>('[data-search-open]')) {
+      btn.addEventListener('click', () => openSearch(btn));
+    }
+
+    for (const el of search.querySelectorAll('[data-search-close]')) {
+      el.addEventListener('click', closeSearch);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !search.hidden) closeSearch();
+    });
+
+    search.querySelector('[data-search-form]')?.addEventListener('submit', (e) => e.preventDefault());
+
+    let timer: number;
+    searchInput.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(async () => {
+        const q = searchInput.value.trim();
+        if (q.length < 2) {
+          results.innerHTML = '';
+          return;
+        }
+        await loadEngine();
+        if (!pagefind) return;
+
+        const found = await pagefind.search(q);
+        if (!found.results.length) {
+          results.innerHTML = `<p class="search-empty">"${q}" için sonuç yok. Aradığınızı bulamadıysanız ölçü ve adedi yazıp teklif isteyin.</p>`;
+          return;
+        }
+
+        const items = await Promise.all(found.results.slice(0, 8).map((r: any) => r.data()));
+        results.innerHTML = items
+          .map(
+            (d: any) =>
+              `<a class="search-hit" href="${d.url}">
+                 <span class="search-hit__title">${d.meta?.title ?? d.url}</span>
+                 <span class="search-hit__excerpt">${d.excerpt}</span>
+               </a>`
+          )
+          .join('');
+      }, 180);
+    });
+  }
+</script>

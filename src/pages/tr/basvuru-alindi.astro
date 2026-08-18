@@ -1,0 +1,69 @@
+---
+/**
+ * İş başvurusu sonrası teşekkür sayfası.
+ *
+ * Teklif formunun teşekkür sayfasından ayrı: oradaki metin ölçü/adet
+ * üzerineydi, başvuru yapan kişiye o mesajı göstermek yanlış olurdu.
+ *
+ * `noindex`: arama sonuçlarında değeri yok ve formu doldurmadan buraya
+ * gelen kişinin kafası karışır. Sitemap'ten de filtreyle çıkarılıyor.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COMPANY } from '../../data/site';
+---
+
+<BaseLayout
+  title="Başvurunuz alındı"
+  description="İş başvurunuz tarafımıza ulaştı. Uygun bir pozisyon olduğunda size dönüş yapacağız."
+  noindex
+>
+  <div class="container done">
+    <span class="done__mark" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="m4 12.5 5 5L20 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+
+    <h1>Başvurunuz bize ulaştı</h1>
+    <p class="done__lead">
+      Başvurunuzu aldık. Uygun bir pozisyon olduğunda ilettiğiniz numaradan
+      ya da e-posta adresinden size döneceğiz.
+    </p>
+
+    <div class="done__actions">
+      <a class="btn btn--accent" href="/tr/kurumsal/hakkimizda/">Firmayı tanıyın</a>
+      <a class="btn btn--outline" href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .done {
+    max-width: 56ch;
+    padding-block: var(--space-9);
+    text-align: center;
+  }
+
+  .done__mark {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto var(--space-5);
+    background: var(--navy-050);
+    border-radius: var(--radius-full);
+    color: var(--color-success);
+  }
+
+  .done h1 { font-size: var(--text-3xl); margin-bottom: var(--space-4); }
+  .done__lead { color: var(--color-ink-soft); margin-bottom: var(--space-6); }
+
+  .done__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  .done__actions :global(.btn) { min-height: 48px; }
+</style>

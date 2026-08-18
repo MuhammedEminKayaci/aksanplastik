@@ -1,0 +1,344 @@
+---
+/**
+ * Footer.
+ *
+ * İki işi var, ikisi de ciddi:
+ *
+ * 1) İç linkleme. Mega menüden sonra sitenin en güçlü ikinci link yüzeyi.
+ *    Buradaki kategori linkleri her sayfadan her kategoriye yol açıyor —
+ *    Googlebot'un tarama haritası bu.
+ *
+ * 2) NAP tutarlılığı. Ad, adres, telefon; JSON-LD, Google İşletme Profili ve
+ *    sektör rehberleriyle KARAKTER KARAKTER aynı olmak zorunda. Yerel SEO'da
+ *    en sık sıralama kaybı sebebi tutarsız NAP — özellikle marka adını üç
+ *    firmanın paylaştığı bizim durumumuzda. O yüzden hiçbir bilgi elle
+ *    yazılmıyor, hepsi COMPANY sabitinden geliyor.
+ *
+ * Logo: koyu zemin sürümü (logo-footer.png). Ana logoda "AKSAN" lacivert,
+ * footer'da kaybolurdu. Beyaz sürümde de sorun vardı: markadaki kırmızı
+ * (#b01010) footer lacivertinde 2.61:1 kalıyor, "PLASTİK & AMBALAJ" satırı
+ * okunmuyordu. Koyu zemin sürümünde kırmızı #d92b2b'ye açıldı → 3.70:1.
+ * Tonlama korundu; bu bir marka rengi değişikliği değil, koyu zemin varyantı.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/logo-footer.png';
+import { COMPANY } from '../../data/site';
+import { CATEGORIES, MAIN_NAV } from '../../data/navigation';
+
+const kurumsal = MAIN_NAV.find((i) => i.name === 'Kurumsal')?.children ?? [];
+const yil = new Date().getFullYear();
+---
+
+<footer class="footer">
+  {/* --- Kapanış çağrısı --- */}
+  <section class="cta">
+    <div class="container cta__inner">
+      <div class="cta__text">
+        <span class="eyebrow cta__eyebrow">Teklif</span>
+        <h2 class="cta__title">Ölçünüzü ve adedinizi iletin</h2>
+        <p class="cta__sub">Ne kullandığınızı yazın, size dönelim.</p>
+      </div>
+
+      <div class="cta__actions">
+        <a class="btn btn--accent" href="/tr/iletisim/">
+          Teklif Al
+          <svg class="btn__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+            <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <a class="btn btn--ghost" href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a>
+      </div>
+    </div>
+  </section>
+
+  {/* --- Ana footer --- */}
+  <div class="container foot">
+    <div class="foot__brand">
+      <a class="foot__logo" href="/tr/" aria-label={`${COMPANY.shortName} ana sayfa`}>
+        <Image src={logo} alt={`${COMPANY.legalName} logosu`} widths={[200, 400]} sizes="200px" loading="lazy" />
+      </a>
+      <p class="foot__blurb">Plastik ambalaj ve poşet üretimi.</p>
+
+      {/* Künye — sitenin şartname tablosu diliyle aynı. Üçü de doğrulanmış
+          bilgi: eski siteden ve firma kaydından geliyor. */}
+      <dl class="foot__facts">
+        <div class="foot__fact">
+          <dt>Kuruluş</dt>
+          <dd>{COMPANY.foundingYear}</dd>
+        </div>
+        <div class="foot__fact">
+          <dt>Konum</dt>
+          <dd>{COMPANY.address.district}, {COMPANY.address.city}</dd>
+        </div>
+        <div class="foot__fact">
+          <dt>Üretim</dt>
+          <dd>Kendi tesisimizde</dd>
+        </div>
+      </dl>
+    </div>
+
+    <nav class="foot__col" aria-label="Ürün grupları">
+      <h2 class="eyebrow foot__head">Ürün Grupları</h2>
+      <ul class="foot__list">
+        {CATEGORIES.map((c) => (
+          <li><a href={c.href}>{c.name}</a></li>
+        ))}
+        <li><a href="/tr/urunler/">Tüm ürünler</a></li>
+      </ul>
+    </nav>
+
+    <nav class="foot__col" aria-label="Kurumsal">
+      <h2 class="eyebrow foot__head">Kurumsal</h2>
+      <ul class="foot__list">
+        {kurumsal.map((k) => (
+          <li><a href={k.href}>{k.name}</a></li>
+        ))}
+        {/* Üretim sayfası üst menüde ayrı bir öğe olduğu için Kurumsal
+            listesinde yok; footer'da tek link olarak duruyor ki her
+            sayfadan ona da yol açılsın. */}
+        <li><a href="/tr/kurumsal/uretim/">Üretim Tesisimiz</a></li>
+        <li><a href="/tr/blog/">Blog</a></li>
+        <li><a href="/tr/iletisim/">İletişim</a></li>
+      </ul>
+    </nav>
+
+    <div class="foot__col">
+      <h2 class="eyebrow foot__head">İletişim</h2>
+      {/* Adres microformat'ı: JSON-LD'deki PostalAddress ile birebir aynı metin. */}
+      <address class="foot__address">
+        {COMPANY.address.street}<br />
+        {COMPANY.address.district}, {COMPANY.address.city}
+      </address>
+      <ul class="foot__contact">
+        <li><a href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a></li>
+        <li><a href={`tel:${COMPANY.phoneAlt}`}>{COMPANY.phoneAltDisplay}</a></li>
+        <li><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  {/* --- Alt şerit --- */}
+  <div class="foot__bottom">
+    <div class="container foot__bottom-inner">
+      <p class="foot__copy">© {yil} {COMPANY.legalName} · Tüm hakları saklıdır.</p>
+
+      <nav class="foot__legal" aria-label="Yasal">
+        <a href="/tr/kvkk-aydinlatma-metni/">KVKK Aydınlatma Metni</a>
+        <a href="/tr/gizlilik-politikasi/">Gizlilik Politikası</a>
+        <a href="/tr/cerez-politikasi/">Çerez Politikası</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--navy-950);
+    color: var(--navy-200);
+  }
+
+  /* --- Kapanış çağrısı --- */
+  .cta {
+    background: var(--navy-900);
+    border-top: var(--cut-edge) solid var(--red-500);   /* imza kenarı */
+  }
+
+  .cta__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-block: var(--space-7);
+  }
+
+  .cta__eyebrow {
+    display: block;
+    color: var(--navy-300);
+    margin-bottom: var(--space-2);
+  }
+
+  .cta__title {
+    font-size: var(--text-2xl);
+    color: var(--color-ink-invert);
+    margin-bottom: var(--space-2);
+  }
+
+  .cta__sub {
+    color: var(--navy-300);
+    font-size: var(--text-sm);
+  }
+
+  .cta__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .cta__actions .btn { min-height: 48px; }
+
+  /* --- Ana footer --- */
+  .foot {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.1fr;
+    gap: var(--space-7) var(--space-6);
+    padding-block: var(--space-8);
+  }
+
+  .foot__logo {
+    display: inline-block;
+    min-height: auto;
+    min-width: auto;
+    transition: opacity var(--duration-fast) var(--ease);
+  }
+
+  .foot__logo:hover { opacity: 0.8; }
+
+  .foot__logo :global(img) {
+    width: 200px;
+    height: auto;
+  }
+
+  .foot__blurb {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--navy-300);
+  }
+
+  /* Künye — üst şerit ve teknik tablolarla aynı ayırıcı dili. */
+  .foot__facts {
+    margin: var(--space-5) 0 0;
+    max-width: 260px;
+    border-top: 1px solid var(--rule-on-dark-soft);
+  }
+
+  .foot__fact {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule-on-dark-soft);
+  }
+
+  .foot__fact dt {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--navy-300);
+  }
+
+  .foot__fact dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--navy-200);
+    text-align: end;
+  }
+
+  .foot__head {
+    color: var(--navy-300);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--rule-on-dark);
+    margin-bottom: var(--space-3);
+  }
+
+  .foot__list,
+  .foot__contact {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .foot__list a,
+  .foot__contact a {
+    display: block;
+    /* 12px dolgu + 14px metin = 47px: dokunma hedefi sınırının üstünde.
+       space-2 ile 39px kalıyordu. */
+    padding-block: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--navy-200);
+    text-decoration: none;
+    min-height: auto;
+    transition:
+      color var(--duration-fast) var(--ease),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .foot__list a:hover,
+  .foot__contact a:hover {
+    color: var(--color-ink-invert);
+    transform: translateX(3px);
+  }
+
+  .foot__address {
+    font-style: normal;
+    font-size: var(--text-sm);
+    color: var(--navy-300);
+    line-height: var(--leading-normal);
+    margin-bottom: var(--space-3);
+  }
+
+  .foot__contact a { font-variant-numeric: tabular-nums; }
+
+  /* --- Alt şerit --- */
+  .foot__bottom {
+    border-top: 1px solid var(--rule-on-dark-soft);
+  }
+
+  .foot__bottom-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    font-size: var(--text-xs);
+    color: var(--navy-300);
+  }
+
+  .foot__copy { margin: 0; }
+
+  .foot__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .foot__legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;   /* dokunma hedefi */
+    color: var(--navy-300);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease);
+  }
+
+  .foot__legal a:hover {
+    color: var(--color-ink-invert);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1024px) {
+    .foot { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 720px) {
+    .cta__inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-5);
+    }
+    .cta__actions { width: 100%; }
+    .cta__actions .btn { flex: 1; }
+  }
+
+  @media (max-width: 560px) {
+    .foot { grid-template-columns: 1fr; gap: var(--space-6); }
+    .foot__bottom-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+    }
+  }
+</style>

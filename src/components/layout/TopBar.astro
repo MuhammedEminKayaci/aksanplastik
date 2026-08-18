@@ -1,0 +1,183 @@
+---
+/**
+ * Üst şerit — kurumsal iletişim şeridi.
+ *
+ * Buradaki güven cümlesi dekor değil: ambalaj alıcısının üç sorusundan biri
+ * "üretici mi, aracı mı" ve cevabı her sayfanın en üstünde duruyor. İki ayrı
+ * hücre yerine tek cümle ("2001'den beri kendi tesisimizde üretim") daha güçlü:
+ * süre ve üretici olma iddiası birbirini destekliyor.
+ *
+ * Hücreler dikey saç teli çizgilerle ayrılıyor ve her birinin ikonu var —
+ * göz 38px'lik bir şeritte metni okumaz, tarar. İkon tarama için, süs için değil.
+ *
+ * Dil seçici ve sosyal ikonlar veri geldiğinde kendiliğinden belirir.
+ */
+import { COMPANY, LOCALES } from '../../data/site';
+
+const showLocales = LOCALES.length > 1;
+const showSocial = COMPANY.socialProfiles.length > 0;
+const hours = `Hafta içi ${COMPANY.openingHours.opens} – ${COMPANY.openingHours.closes}`;
+---
+
+<div class="topbar">
+  <div class="container topbar__inner">
+    <ul class="topbar__group topbar__group--start">
+      <li class="topbar__cell topbar__cell--claim">
+        <span class="topbar__edge" aria-hidden="true"></span>
+        <span>{COMPANY.foundingYear}'den beri kendi tesisimizde üretim</span>
+      </li>
+      <li class="topbar__cell">
+        <svg class="topbar__icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 14.5S13 10.4 13 6.5a5 5 0 1 0-10 0C3 10.4 8 14.5 8 14.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          <circle cx="8" cy="6.3" r="1.7" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <span>{COMPANY.address.district}, {COMPANY.address.city}</span>
+      </li>
+    </ul>
+
+    <ul class="topbar__group topbar__group--end">
+      <li class="topbar__cell">
+        <svg class="topbar__icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M8 4.6V8l2.3 1.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>{hours}</span>
+      </li>
+
+      <li class="topbar__cell">
+        <a class="topbar__link" href={`mailto:${COMPANY.email}`}>
+          <svg class="topbar__icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.7" y="3.3" width="12.6" height="9.4" rx="1.4" stroke="currentColor" stroke-width="1.3"/>
+            <path d="m2.4 4.4 5.6 4 5.6-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>{COMPANY.email}</span>
+        </a>
+      </li>
+
+      {showSocial &&
+        COMPANY.socialProfiles.map((url) => (
+          <li class="topbar__cell">
+            <a class="topbar__link" href={url} rel="noopener">
+              <span>{new URL(url).hostname.replace('www.', '')}</span>
+            </a>
+          </li>
+        ))}
+
+      {showLocales &&
+        LOCALES.map((l) => (
+          <li class="topbar__cell">
+            <a class="topbar__link" href={`/${l}/`}><span>{l.toUpperCase()}</span></a>
+          </li>
+        ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .topbar {
+    background: var(--navy-950);
+    color: var(--navy-200);
+    font-size: var(--text-xs);
+    letter-spacing: 0.005em;
+  }
+
+  .topbar__inner {
+    min-height: var(--header-top-h);
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .topbar__group {
+    display: flex;
+    align-items: stretch;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .topbar__cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-4);
+    border-right: 1px solid var(--rule-on-dark-soft);
+    color: var(--navy-300);
+  }
+
+  /* Şeridin iki ucu ve grupların dış kenarları açık kalsın — sonda boşta
+     duran çizgi kalmasın. */
+  .topbar__group--start li:first-child { padding-left: 0; }
+  .topbar__group--start li:last-child {
+    padding-right: 0;
+    border-right: 0;
+  }
+  .topbar__group--end li:last-child {
+    padding-right: 0;
+    border-right: 0;
+  }
+  .topbar__group--end li:first-child {
+    border-left: 1px solid var(--rule-on-dark-soft);
+  }
+
+  /* Güven cümlesi şeridin en önemli bilgisi — tam parlaklıkta. */
+  .topbar__cell--claim { color: var(--navy-200); }
+
+  /* Logodaki rulonun kesik kenarı — sitenin imza çizgisi, ilk kez burada. */
+  .topbar__edge {
+    width: var(--cut-edge);
+    height: 13px;
+    background: var(--red-500);   /* koyu zeminde 3.86:1 */
+    flex-shrink: 0;
+  }
+
+  .topbar__icon {
+    flex-shrink: 0;
+    opacity: 0.75;
+  }
+
+  .topbar__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: inherit;
+    text-decoration: none;
+    min-height: auto;
+    transition: color var(--duration-fast) var(--ease);
+  }
+
+  /* Altı çizili yerine altında soldan büyüyen çizgi — menüdeki kesik kenarla
+     aynı hareket, sitenin her yerinde tutarlı bir "seçildi" dili. */
+  .topbar__link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -3px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .topbar__link:hover { color: var(--color-ink-invert); }
+  .topbar__link:hover .topbar__icon { opacity: 1; }
+  .topbar__link:hover::after { transform: scaleX(1); }
+
+  /* Daralınca hücreler sondan kırpılıyor — ayırıcı ile metin birlikte gider. */
+  @media (max-width: 1180px) {
+    .topbar__group--end li:not(:last-child) { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    .topbar__group--end { display: none; }
+    .topbar__inner { justify-content: flex-start; }
+  }
+
+  @media (max-width: 640px) {
+    .topbar__group--start li:not(:first-child) { display: none; }
+    .topbar__cell--claim { border-right: 0; }
+  }
+</style>

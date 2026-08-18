@@ -1,0 +1,492 @@
+---
+/**
+ * Kariyer.
+ *
+ * Eski sitede de bir "İş Başvurusu" sayfası vardı — firma başvuru alıyor.
+ * Bu sayfa onun yerini alıyor, üstüne CV yüklemeyi de ekliyor.
+ *
+ * SAYFA MANTIĞI:
+ *   1. Kim arıyor?        → başlık + firma özeti
+ *   2. Nerede çalışılıyor?→ tesis bilgisi (Üretim sayfasına bağlanıyor)
+ *   3. Açık pozisyon var mı? → ilan listesi (şu an boş, yapı hazır)
+ *   4. Nasıl başvururum?  → form
+ *
+ * DOĞRULANACAK: açık pozisyonlar. `ilanlar` dizisi doldurulduğunda liste
+ * kendiliğinden çıkıyor; boşken sayfa "yayınlanmış ilan yok, genel başvuru
+ * alıyoruz" diyor. Olmayan pozisyon uydurmak yerine yapı hazır bırakıldı.
+ *
+ * KVKK: iş başvurusu verisi (özgeçmiş dahil) hassas; onay kutusu zorunlu ve
+ * Aydınlatma Metni'ne bağlanıyor. CV sunucuda saklanmıyor, doğrudan e-postaya
+ * ek olarak gidiyor (bkz. public/kariyer-gonder.php).
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { COMPANY } from '../../../data/site';
+import { aboutPage, breadcrumb } from '../../../lib/schema';
+
+const hataVar = Astro.url.searchParams.get('durum') === 'hata';
+
+const crumbs = breadcrumb([
+  { name: 'Ana Sayfa', path: '/tr/' },
+  { name: 'Kurumsal', path: '/tr/kurumsal/hakkimizda/' },
+  { name: 'Kariyer', path: '/tr/kurumsal/kariyer/' },
+]);
+
+/** Açık ilanlar. Firma ilan verdikçe buraya eklenecek. */
+const ilanlar: { baslik: string; bolum: string; tur: string }[] = [];
+
+const bilgiler = [
+  {
+    etiket: 'Konum',
+    deger: `${COMPANY.address.district}, ${COMPANY.address.city}`,
+    not: 'Tüm ekip aynı tesiste çalışıyor.',
+    href: '/tr/iletisim/',
+    link: 'Konumu gör',
+  },
+  {
+    etiket: 'Tesis',
+    deger: `${COMPANY.capacity.facilitySqm.toLocaleString('tr-TR')} m²`,
+    not: 'Hammaddeden sevkiyata kadar üretim burada yapılıyor.',
+    href: '/tr/kurumsal/uretim/',
+    link: 'Tesisi tanıyın',
+  },
+  {
+    etiket: 'Ekip',
+    deger: `${COMPANY.capacity.employees} kişi`,
+    not: `${COMPANY.foundingYear}'den beri büyüyen bir aile şirketi.`,
+    href: '/tr/kurumsal/hakkimizda/',
+    link: 'Hikâyemiz',
+  },
+];
+---
+
+<BaseLayout
+  title="Kariyer"
+  description={`Aksan Plastik Ambalaj'ta çalışmak. ${COMPANY.address.district}, ${COMPANY.address.city}'daki üretim tesisimiz için başvurunuzu iletin; açık pozisyonlar bu sayfada yayınlanır.`}
+  schema={[aboutPage('/tr/kurumsal/kariyer/', 'Kariyer'), crumbs]}
+>
+  {/* --- 1. Kim arıyor --- */}
+  <header class="hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="Sayfa yolu">
+        <a href="/tr/">Ana Sayfa</a>
+        <span aria-hidden="true">/</span>
+        <a href="/tr/kurumsal/hakkimizda/">Kurumsal</a>
+        <span aria-hidden="true">/</span>
+        <span>Kariyer</span>
+      </nav>
+
+      <h1>Kariyer</h1>
+
+      <p class="hero__lead">
+        {COMPANY.foundingYear}'den beri {COMPANY.address.district}, {COMPANY.address.city}'daki
+        kendi tesisimizde plastik ambalaj üretiyoruz. Ekibimize katılmak isterseniz
+        aşağıdaki formdan başvurunuzu iletebilirsiniz.
+      </p>
+    </div>
+  </header>
+
+  {/* --- 2. Nerede çalışılıyor --- */}
+  <section class="section place" aria-labelledby="yer-baslik">
+    <div class="container">
+      <h2 id="yer-baslik" class="visually-hidden">Çalışma yeri</h2>
+
+      {/* Rakam şeridi değil, satır düzeni: Hakkımızda'daki iri rakam bloğuna
+          benzeyince site şablon gibi görünüyordu. Buradaki bilgi adaya
+          yönelik ve her satır ilgili sayfaya bağlanıyor. */}
+      <ul class="facts">
+        {bilgiler.map((b) => (
+          <li class="fact">
+            <span class="fact__etiket">{b.etiket}</span>
+            <span class="fact__deger">{b.deger}</span>
+            <span class="fact__not">{b.not}</span>
+            <a class="fact__link" href={b.href}>
+              {b.link}
+              <svg width="13" height="9" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+                <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* --- 3. Açık pozisyonlar --- */}
+  <section class="section section--alt jobs" aria-labelledby="ilan-baslik">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-head__label">Açık pozisyonlar</span>
+        <h2 id="ilan-baslik">Şu anda aradığımız kişiler</h2>
+      </div>
+
+      {ilanlar.length > 0 ? (
+        <ul class="jobs__list">
+          {ilanlar.map((i) => (
+            <li class="job">
+              <div>
+                <h3>{i.baslik}</h3>
+                <p>{i.bolum} · {i.tur}</p>
+              </div>
+              <a class="btn btn--outline" href="#basvuru">Başvur</a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="jobs__bos">
+          Şu anda bu sayfada yayınlanmış bir ilan bulunmuyor. Yine de başvurabilirsiniz —
+          uygun bir pozisyon açıldığında elimizdeki başvurulara bakıyoruz.
+        </p>
+      )}
+    </div>
+  </section>
+
+  {/* --- 4. Başvuru formu --- */}
+  <section class="section apply" aria-labelledby="basvuru-baslik" id="basvuru">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-head__label">Başvuru</span>
+        <h2 id="basvuru-baslik">Başvurunuzu iletin</h2>
+        <p>
+          Formu doldurun, isterseniz özgeçmişinizi de ekleyin. Başvurunuz doğrudan
+          bize ulaşır.
+        </p>
+      </div>
+
+      {hataVar && (
+        <p class="alert" role="alert">
+          Başvuru gönderilemedi. Zorunlu alanları kontrol edin; özgeçmiş eklediyseniz
+          dosyanın PDF veya Word olduğundan ve 5 MB'ı geçmediğinden emin olun.
+          Sorun sürerse <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> adresine yazabilirsiniz.
+        </p>
+      )}
+
+      <form class="form" action="/kariyer-gonder.php" method="post" enctype="multipart/form-data">
+        {/* Bal küpü — gerçek kullanıcı görmez, botlar doldurur. */}
+        <div class="hp" aria-hidden="true">
+          <label for="website">Bu alanı boş bırakın</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="grid grid--2">
+          <div class="field">
+            <label for="ad">Ad Soyad <span class="req">*</span></label>
+            <input id="ad" name="ad" type="text" required autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="telefon">Telefon <span class="req">*</span></label>
+            <input id="telefon" name="telefon" type="tel" required autocomplete="tel" inputmode="tel" />
+          </div>
+          <div class="field">
+            <label for="eposta">E-posta <span class="req">*</span></label>
+            <input id="eposta" name="eposta" type="email" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="pozisyon">İlgilendiğiniz pozisyon</label>
+            <input id="pozisyon" name="pozisyon" type="text" placeholder="örn. üretim operatörü" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cv">Özgeçmiş <span class="opsiyonel">(isteğe bağlı)</span></label>
+          <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx,.odt,application/pdf" />
+          <p class="field__ipucu">PDF veya Word · en fazla 5 MB</p>
+        </div>
+
+        <div class="field">
+          <label for="mesaj">Kendinizden kısaca bahsedin</label>
+          <textarea id="mesaj" name="mesaj" rows="5"
+            placeholder="Daha önce nerede çalıştınız, hangi işi yapmak istiyorsunuz?"></textarea>
+        </div>
+
+        <div class="consent">
+          <input id="kvkk" name="kvkk" type="checkbox" required />
+          <label for="kvkk">
+            <a href="/tr/kvkk-aydinlatma-metni/">KVKK Aydınlatma Metni</a>'ni okudum;
+            başvurumun değerlendirilmesi için kişisel verilerimin ve özgeçmişimin
+            işlenmesini kabul ediyorum. <span class="req">*</span>
+          </label>
+        </div>
+
+        <div class="form__foot">
+          <button class="btn btn--accent form__submit" type="submit">
+            Başvuruyu gönder
+            <svg class="btn__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+              <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <p class="form__note"><span class="req">*</span> işaretli alanlar zorunludur.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section { padding-block: var(--space-8); }
+  .section--alt { background: var(--color-surface-alt); border-block: 1px solid var(--color-border); }
+
+  /* --- 1. Başlık --- */
+  .hero { padding-block: var(--space-7) var(--space-8); }
+
+  .crumbs {
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-6);
+  }
+
+  .crumbs a { color: var(--color-structure); text-decoration: none; min-height: auto; }
+  .crumbs a:hover { text-decoration: underline; }
+
+  .hero h1 {
+    font-size: var(--text-4xl);
+    letter-spacing: -0.03em;
+    margin-bottom: var(--space-4);
+  }
+
+  .hero__lead {
+    max-width: 66ch;
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  /* --- 2. Çalışma yeri --- */
+  .place { padding-top: 0; }
+
+  /* Satır düzeni: etiket solda sabit sütun, bilgi ortada, link sağda.
+     Sitenin şartname tablosu diliyle aynı — iri rakam bloğu değil. */
+  .facts { margin: 0; padding: 0; list-style: none; }
+
+  .fact {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-3) var(--space-5);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .fact:last-child { border-bottom: 1px solid var(--color-border); }
+
+  .fact__etiket {
+    grid-column: 1;
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  .fact__deger {
+    grid-column: 2;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+  }
+
+  .fact__not {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+
+  .fact__link {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-structure);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .fact__link svg { transition: transform var(--duration-base) var(--ease-out); }
+  .fact__link:hover { color: var(--red-600); }
+  .fact__link:hover svg { transform: translateX(3px); }
+
+  /* --- 3. İlanlar --- */
+  .jobs__list { margin: 0; padding: 0; list-style: none; }
+
+  .job {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .job:last-child { border-bottom: 1px solid var(--color-border); }
+
+  .job h3 { font-size: var(--text-lg); margin-bottom: var(--space-1); }
+  .job p { font-size: var(--text-sm); color: var(--color-ink-soft); }
+  .job :global(.btn) { min-height: 44px; flex-shrink: 0; }
+
+  /* Formla aynı 820px: sayfada tek bir içerik sütunu olsun, kutuların sağ
+     kenarı birbirini tutmayınca hizasız görünüyordu. */
+  .jobs__bos {
+    max-width: 820px;
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: var(--cut-edge) solid var(--navy-700);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    color: var(--color-ink-soft);
+  }
+
+  /* --- 4. Form --- */
+  .alert {
+    max-width: 820px;
+    padding: var(--space-4);
+    margin-bottom: var(--space-5);
+    background: var(--red-100);
+    border-left: var(--cut-edge) solid var(--red-600);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    font-size: var(--text-sm);
+  }
+
+  .form {
+    max-width: 820px;
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .grid { display: grid; gap: var(--space-4); }
+  .grid--2 { grid-template-columns: 1fr 1fr; }
+
+  .field { display: grid; gap: var(--space-2); }
+
+  .field label {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+  }
+
+  .req { color: var(--red-600); }
+
+  .opsiyonel {
+    font-family: var(--font-sans);
+    font-weight: var(--weight-normal);
+    color: var(--color-ink-faint);
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-ink);
+    transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+  }
+
+  .field textarea { min-height: 128px; resize: vertical; }
+
+  .field input[type='file'] {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .field input[type='file']::file-selector-button {
+    margin-inline-end: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    min-height: 36px;
+    background: var(--navy-900);
+    color: var(--color-ink-invert);
+    border: 0;
+    border-radius: var(--radius-md);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder { color: var(--color-ink-faint); }
+
+  .field input:hover,
+  .field textarea:hover { border-color: var(--navy-500); }
+
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--navy-700);
+    box-shadow: 0 0 0 3px var(--navy-100);
+  }
+
+  .field__ipucu { font-size: var(--text-xs); color: var(--color-ink-faint); }
+
+  /* Bal küpü — ekranda ve ekran okuyucuda yok, DOM'da var. */
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .consent {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--red-600); }
+
+  .consent label {
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+    line-height: var(--leading-snug);
+  }
+
+  .consent a { color: var(--color-structure); }
+
+  .form__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .form__submit { min-height: 52px; padding-inline: var(--space-6); }
+  .form__note { font-size: var(--text-xs); color: var(--color-ink-faint); }
+
+  /* --- Uyarlama --- */
+  @media (max-width: 640px) {
+    .section { padding-block: var(--space-7); }
+    .fact {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+    .fact__etiket, .fact__deger, .fact__not, .fact__link {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .hero h1 { font-size: var(--text-3xl); }
+    .hero__lead { font-size: var(--text-base); }
+    .grid--2 { grid-template-columns: 1fr; }
+    .form { padding: var(--space-5) var(--space-4); }
+    .job { flex-direction: column; align-items: stretch; }
+    .form__submit { width: 100%; }
+    .form__foot { flex-direction: column-reverse; align-items: stretch; }
+  }
+</style>

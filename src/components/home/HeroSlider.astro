@@ -1,0 +1,546 @@
+---
+/**
+ * Ana sayfa hero slider'ı.
+ *
+ * KARAR NOTLARI
+ *
+ * • Slaytlar HTML'e basılıyor, JS ile üretilmiyor. Google slayt 2'nin metnini
+ *   de okuyor ve JS çalışmasa bile sayfa boş kalmıyor.
+ *
+ * • H1 yalnızca ilk slaytta. Diğer slaytların başlığı görsel olarak birebir
+ *   aynı ama <p>: sayfada tek H1 olsun diye. Slider'daki üç cümleyi de H1
+ *   yapmak, sayfanın neyle ilgili olduğu sinyalini böler.
+ *
+ * • Otomatik geçiş var ama durdurulabiliyor (WCAG 2.2.2): fareyle üstüne
+ *   gelince, klavye odağı içerideyken, sekme arka plandayken duruyor; ayrıca
+ *   açık bir durdur/oynat düğmesi var. `prefers-reduced-motion` açıksa
+ *   otomatik geçiş hiç başlamıyor.
+ *
+ * • Animasyon sadece opacity ve transform — düzen hesabı tetiklenmiyor.
+ *
+ * DOĞRULANACAK — üçüncü slayt için görsel:
+ *   Elimizdeki iki fotoğraf da binanın dış cephesi. Üretim salonundan ya da
+ *   ürün grubundan fotoğraf geldiğinde aşağıdaki diziye bir kayıt eklemek
+ *   yeterli; slider slayt sayısını kendisi çözüyor.
+ */
+import { Image } from 'astro:assets';
+import binaSokak from '../../assets/tesis/aksan-plaza-bagcilar-sokak.png';
+import binaGiris from '../../assets/tesis/aksan-plaza-bagcilar-giris.png';
+import { COMPANY } from '../../data/site';
+
+/** Otomatik geçiş süresi. CSS'teki ilerleme çubuğu da bu değeri kullanıyor. */
+const GECIS_MS = 7000;
+
+const SLAYTLAR = [
+  {
+    gorsel: binaSokak,
+    // Fotoğrafın soluna metin geliyor; odak sağdaki bina cephesinde kalsın.
+    odak: '60% 50%',
+    etiket: 'Üretici firma',
+    baslik: 'Poşet ve plastik ambalajı kendi tesisimizde üretiyoruz',
+    metin: `${COMPANY.foundingYear}'den beri ${COMPANY.address.district}, ${COMPANY.address.city}'dayız. Aracı değiliz — ölçü, mikron ve baskı siparişinize göre burada belirleniyor.`,
+    alt: `Aksan Plastik Ambalaj'ın ${COMPANY.address.district}, ${COMPANY.address.city}'daki binası`,
+    eylem: { metin: 'Ürün gruplarını görün', href: '/tr/urunler/' },
+  },
+  {
+    gorsel: binaGiris,
+    odak: '35% 50%',
+    etiket: 'Baskılı üretim',
+    baslik: 'Logonuzla, sizin ölçünüzde',
+    metin:
+      'Market poşetinden taşıma çantasına, baskılı ve baskısız üretim yapıyoruz. Tasarım dosyanız varsa teklif aşamasında konuşuyoruz.',
+    alt: 'Aksan Plaza girişi ve cephedeki Aksan Plastik Ambalaj tabelası',
+    eylem: { metin: 'Üretim akışını görün', href: '/tr/kurumsal/uretim/' },
+  },
+];
+---
+
+<section
+  class="hero"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="Öne çıkanlar"
+  data-slider
+  data-gecis={GECIS_MS}
+>
+  <div class="hero__sahne">
+    {
+      SLAYTLAR.map((s, i) => (
+        <article
+          class:list={['slayt', { 'slayt--aktif': i === 0 }]}
+          role="group"
+          aria-roledescription="slayt"
+          aria-label={`${i + 1} / ${SLAYTLAR.length}`}
+          aria-hidden={i === 0 ? undefined : 'true'}
+          inert={i === 0 ? undefined : true}
+        >
+          <div class="slayt__foto" style={`--odak: ${s.odak}`}>
+            <Image
+              src={s.gorsel}
+              alt={s.alt}
+              widths={[768, 1280, 1680]}
+              sizes="100vw"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'auto'}
+            />
+          </div>
+
+          {/* Perde: metnin okunabilirliği fotoğrafın parlaklığına bırakılamaz.
+              Soldan sağa açılıyor, sağ tarafta fotoğraf görünür kalıyor. */}
+          <div class="slayt__perde" aria-hidden="true" />
+
+          <div class="container slayt__icerik">
+            <span class="slayt__etiket">{s.etiket}</span>
+
+            {i === 0 ? (
+              <h1 class="slayt__baslik">{s.baslik}</h1>
+            ) : (
+              <p class="slayt__baslik">{s.baslik}</p>
+            )}
+
+            <p class="slayt__metin">{s.metin}</p>
+
+            <div class="slayt__eylem">
+              <a class="btn btn--accent" href="/tr/iletisim/#teklif">
+                Teklif Al
+                <svg class="btn__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+                  <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <a class="btn btn--ghost" href={s.eylem.href}>{s.eylem.metin}</a>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="hero__kumanda">
+    <div class="container kumanda__ic">
+      <ul class="noktalar">
+        {
+          SLAYTLAR.map((s, i) => (
+            <li>
+              <button
+                class:list={['nokta', { 'nokta--aktif': i === 0 }]}
+                type="button"
+                data-git={i}
+                aria-label={`${i + 1}. slayt: ${s.etiket}`}
+                aria-current={i === 0 ? 'true' : undefined}
+              >
+                <span class="nokta__cizgi">
+                  <span class="nokta__dolgu" />
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="kumanda__butonlar">
+        <button class="kmd" type="button" data-durdur aria-label="Otomatik geçişi durdur">
+          <svg class="kmd__duraklat" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true">
+            <rect x="1" y="1" width="3.4" height="12" fill="currentColor" />
+            <rect x="7.6" y="1" width="3.4" height="12" fill="currentColor" />
+          </svg>
+          <svg class="kmd__oynat" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true">
+            <path d="M1.5 1l9.5 6-9.5 6z" fill="currentColor" />
+          </svg>
+        </button>
+
+        <button class="kmd" type="button" data-yon="-1" aria-label="Önceki slayt">
+          <svg width="9" height="14" viewBox="0 0 9 14" fill="none" aria-hidden="true">
+            <path d="M7.5 1L1.5 7l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button class="kmd" type="button" data-yon="1" aria-label="Sonraki slayt">
+          <svg width="9" height="14" viewBox="0 0 9 14" fill="none" aria-hidden="true">
+            <path d="M1.5 1l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    background: var(--navy-950);
+    /* Sitenin imzası: hero'nun altını kesen kırmızı kenar. */
+    border-bottom: var(--cut-edge) solid var(--red-600);
+  }
+
+  /* Yükseklik sabit: slayt değişince sayfa zıplamıyor (CLS = 0). */
+  .hero__sahne {
+    position: relative;
+    height: clamp(520px, 68vh, 680px);
+    overflow: hidden;
+  }
+
+  .slayt {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: center;
+    opacity: 0;
+    /* visibility gecikmeli kapanıyor: sönerken hâlâ ekranda ama
+       tıklanamaz/okunamaz durumda. */
+    visibility: hidden;
+    transition:
+      opacity 600ms var(--ease),
+      visibility 0s linear 600ms;
+  }
+
+  .slayt--aktif {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .slayt__foto {
+    position: absolute;
+    inset: 0;
+  }
+
+  .slayt__foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--odak);
+    /* Çok yavaş yaklaşma. Sadece transform — her karede yeniden boyama yok. */
+    transform: scale(1.06);
+    transition: transform 9000ms linear;
+  }
+
+  .slayt--aktif .slayt__foto :global(img) { transform: scale(1); }
+
+  .slayt__perde {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        100deg,
+        rgb(16 16 36 / 0.94) 0%,
+        rgb(16 16 36 / 0.88) 42%,
+        rgb(16 16 36 / 0.58) 72%,
+        rgb(16 16 36 / 0.32) 100%
+      ),
+      /* Alt kenar: kumanda şeridi fotoğrafın parlak yerine denk gelebiliyor. */
+      linear-gradient(0deg, rgb(16 16 36 / 0.55) 0%, rgb(16 16 36 / 0) 26%);
+  }
+
+  /* Dikkat: buraya `max-width` yazma. Bu öğe aynı zamanda `.container`;
+     kapsamlı stil daha yüksek özgüllükte olduğu için container'ın genişlik
+     sınırını eziyor ve hero metni 104px yerine 24px'ten başlıyordu. */
+  .slayt__icerik {
+    position: relative;
+    padding-bottom: var(--space-9);
+  }
+
+  .slayt__etiket {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--navy-200);
+  }
+
+  .slayt__etiket::before {
+    content: '';
+    flex-shrink: 0;
+    width: 24px;
+    height: var(--cut-edge);
+    background: var(--red-500);
+  }
+
+  .slayt__baslik {
+    max-width: 15ch;
+    margin-bottom: var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--text-5xl);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    color: var(--color-ink-invert);
+  }
+
+  .slayt__metin {
+    max-width: 48ch;
+    margin-bottom: var(--space-6);
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--navy-200);
+  }
+
+  .slayt__eylem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  /* --- Kumanda --- */
+  .hero__kumanda {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding-bottom: var(--space-6);
+  }
+
+  .kumanda__ic {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+
+  .noktalar {
+    display: flex;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nokta {
+    display: grid;
+    align-items: center;
+    min-height: 44px;   /* dokunma hedefi; görünen çizgi daha ince */
+    min-width: 56px;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .nokta__cizgi {
+    display: block;
+    width: 56px;
+    height: var(--cut-edge);
+    background: rgb(255 255 255 / 0.28);
+    overflow: hidden;
+    transition: background var(--duration-base) var(--ease);
+  }
+
+  /* Aktif çizgi kırmızı dolgudan bağımsız olarak da parlak: geçiş
+     durdurulduğunda dolgu olduğu yerde kalıyor ve tek başına "şu an
+     buradasınız" demeye yetmiyordu. */
+  .nokta--aktif .nokta__cizgi { background: rgb(255 255 255 / 0.55); }
+
+  .nokta:hover .nokta__cizgi { background: rgb(255 255 255 / 0.45); }
+
+  .nokta__dolgu {
+    display: block;
+    height: 100%;
+    background: var(--red-500);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  /* Aktif slaytın çizgisi geçiş süresince doluyor: kalan süre görünür oluyor,
+     "birazdan kayacak" sürprizi kalkıyor. */
+  .nokta--aktif .nokta__dolgu {
+    animation: dol var(--gecis, 7000ms) linear forwards;
+  }
+
+  .hero[data-durdu='1'] .nokta--aktif .nokta__dolgu { animation-play-state: paused; }
+
+  @keyframes dol {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  .kumanda__butonlar { display: flex; gap: var(--space-2); }
+
+  .kmd {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-ink-invert);
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid var(--rule-on-dark);
+    border-radius: var(--radius-md);
+    transition:
+      background var(--duration-base) var(--ease),
+      border-color var(--duration-base) var(--ease);
+  }
+
+  .kmd:hover {
+    background: rgb(255 255 255 / 0.16);
+    border-color: rgb(255 255 255 / 0.34);
+  }
+
+  /* Durdur/oynat tek düğme: hangi ikonun görüneceğini slider durumu söylüyor. */
+  .kmd__oynat { display: none; }
+  .hero[data-durdu='1'] .kmd__duraklat { display: none; }
+  .hero[data-durdu='1'] .kmd__oynat { display: block; }
+
+  @media (max-width: 1024px) {
+    .slayt__baslik { font-size: var(--text-4xl); max-width: 18ch; }
+  }
+
+  @media (max-width: 640px) {
+    .hero__sahne { height: clamp(480px, 82vh, 600px); }
+
+    /* Telefonda metin tam genişlikte, perde de yukarıdan aşağıya çalışıyor.
+       Üst %26 daha açık: orada metin yok, fotoğrafın görünmesi gereken tek
+       yer orası. Düz koyu perde uygulandığında slayt fotoğraflı olmaktan
+       çıkıp lacivert bir kutuya dönüşüyordu. */
+    .slayt__perde {
+      background: linear-gradient(
+        180deg,
+        rgb(16 16 36 / 0.5) 0%,
+        rgb(16 16 36 / 0.78) 26%,
+        rgb(16 16 36 / 0.88) 100%
+      );
+    }
+
+    .slayt__icerik { padding-bottom: var(--space-8); }
+
+    /* Etiket, perdenin en açık olduğu üst bölgeye denk geliyor: orada
+       navy-200 ölçümde 4.27:1'e düşüyordu (12px metin için 4.5 gerekiyor).
+       Beyaza çekilince aynı noktada 6.96:1. Masaüstünde etiket koyu perdenin
+       içinde kaldığı için orada sönük tonda kalıyor. */
+    .slayt__etiket { color: var(--color-ink-invert); }
+    .slayt__baslik { font-size: var(--text-3xl); max-width: none; }
+    .slayt__metin { font-size: var(--text-base); }
+    .slayt__eylem { flex-direction: column; align-items: stretch; }
+    .slayt__eylem .btn { width: 100%; }
+
+    /* Görünen çizgi kısalıyor ama dokunma hedefi 44px'in altına inmiyor. */
+    .nokta { min-width: 44px; }
+    .nokta__cizgi { width: 40px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slayt { transition: none; }
+    .slayt__foto :global(img) { transform: none; transition: none; }
+    .nokta--aktif .nokta__dolgu { animation: none; transform: scaleX(1); }
+  }
+</style>
+
+<script>
+  // Slider davranışı. Kütüphane yok — bu iş 60 satır, en küçük carousel
+  // paketi bile bunun on katı ve sayfa başına 20 KB JS bütçesi var.
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((slider) => {
+    const slaytlar = [...slider.querySelectorAll<HTMLElement>('.slayt')];
+    const noktalar = [...slider.querySelectorAll<HTMLButtonElement>('[data-git]')];
+    const durdurDugmesi = slider.querySelector<HTMLButtonElement>('[data-durdur]');
+    if (slaytlar.length < 2) return;
+
+    const gecisMs = Number(slider.dataset.gecis) || 7000;
+    slider.style.setProperty('--gecis', `${gecisMs}ms`);
+
+    const azHareket = matchMedia('(prefers-reduced-motion: reduce)');
+    let aktif = 0;
+    let sayac: number | undefined;
+    // Kullanıcı durdurduysa fareyi çekmek geçişi geri başlatmamalı.
+    let elleDurduruldu = azHareket.matches;
+
+    function goster(hedef: number) {
+      aktif = (hedef + slaytlar.length) % slaytlar.length;
+
+      slaytlar.forEach((s, i) => {
+        const bu = i === aktif;
+        s.classList.toggle('slayt--aktif', bu);
+        s.toggleAttribute('inert', !bu);
+        if (bu) s.removeAttribute('aria-hidden');
+        else s.setAttribute('aria-hidden', 'true');
+      });
+
+      noktalar.forEach((n, i) => {
+        const bu = i === aktif;
+        n.classList.toggle('nokta--aktif', bu);
+        if (bu) n.setAttribute('aria-current', 'true');
+        else n.removeAttribute('aria-current');
+        // Aynı slayta dönülünce animasyon kendiliğinden başa sarmıyor.
+        const dolgu = n.querySelector<HTMLElement>('.nokta__dolgu');
+        if (dolgu) {
+          dolgu.style.animation = 'none';
+          void dolgu.offsetWidth;
+          dolgu.style.animation = '';
+        }
+      });
+    }
+
+    function baslat() {
+      durdur();
+      if (elleDurduruldu || azHareket.matches) return;
+      sayac = window.setInterval(() => goster(aktif + 1), gecisMs);
+      slider.removeAttribute('data-durdu');
+    }
+
+    function durdur() {
+      if (sayac) window.clearInterval(sayac);
+      sayac = undefined;
+    }
+
+    /** Geçici duraklatma: fare/odak/sekme. Elle durdurma durumunu bozmaz. */
+    function askiyaAl() {
+      durdur();
+      slider.setAttribute('data-durdu', '1');
+    }
+
+    function devamEt() {
+      if (elleDurduruldu) return;
+      slider.removeAttribute('data-durdu');
+      baslat();
+    }
+
+    noktalar.forEach((n, i) =>
+      n.addEventListener('click', () => {
+        goster(i);
+        if (!elleDurduruldu) baslat();
+      })
+    );
+
+    slider.querySelectorAll<HTMLButtonElement>('[data-yon]').forEach((d) =>
+      d.addEventListener('click', () => {
+        goster(aktif + Number(d.dataset.yon));
+        if (!elleDurduruldu) baslat();
+      })
+    );
+
+    durdurDugmesi?.addEventListener('click', () => {
+      elleDurduruldu = !elleDurduruldu;
+      durdurDugmesi.setAttribute(
+        'aria-label',
+        elleDurduruldu ? 'Otomatik geçişi başlat' : 'Otomatik geçişi durdur'
+      );
+      if (elleDurduruldu) askiyaAl();
+      else baslat();
+    });
+
+    slider.addEventListener('pointerenter', askiyaAl);
+    slider.addEventListener('pointerleave', devamEt);
+    slider.addEventListener('focusin', askiyaAl);
+    slider.addEventListener('focusout', (e) => {
+      if (!slider.contains(e.relatedTarget as Node)) devamEt();
+    });
+
+    // Arka plandaki sekmede sayaç çalıştırmanın anlamı yok.
+    document.addEventListener('visibilitychange', () =>
+      document.hidden ? askiyaAl() : devamEt()
+    );
+
+    slider.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { goster(aktif + 1); baslat(); }
+      if (e.key === 'ArrowLeft') { goster(aktif - 1); baslat(); }
+    });
+
+    azHareket.addEventListener('change', () => {
+      elleDurduruldu = azHareket.matches;
+      elleDurduruldu ? askiyaAl() : baslat();
+    });
+
+    if (elleDurduruldu) slider.setAttribute('data-durdu', '1');
+    baslat();
+  });
+</script>

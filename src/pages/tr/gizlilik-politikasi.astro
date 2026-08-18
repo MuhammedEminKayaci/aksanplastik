@@ -1,0 +1,94 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { COMPANY, SITE_URL } from '../../data/site';
+---
+
+<LegalLayout
+  title="Gizlilik Politikası"
+  seoTitle="Gizlilik Politikası | Aksan Ambalaj"
+  description="Aksan Plastik Ambalaj web sitesi gizlilik politikası. Hangi bilgileri topluyoruz, nasıl kullanıyoruz, kimlerle paylaşıyoruz ve verilerinizi nasıl koruyoruz."
+  guncelleme="13 Ağustos 2026"
+>
+  <p>
+    Bu Gizlilik Politikası, {COMPANY.legalName} tarafından işletilen
+    <a href={SITE_URL}>{SITE_URL.replace('https://', '')}</a> web sitesini ziyaret
+    ettiğinizde bilgilerinizin nasıl toplandığını, kullanıldığını ve korunduğunu
+    açıklar.
+  </p>
+
+  <h2>1. Topladığımız Bilgiler</h2>
+  <h3>Sizin ilettiğiniz bilgiler</h3>
+  <p>
+    İletişim veya teklif formunu doldurduğunuzda ad, soyad, e-posta adresi, telefon
+    numarası, firma adı ve talebinize ilişkin bilgileri bize iletmiş olursunuz.
+    Bu alanlar dışında bilgi talep etmeyiz.
+  </p>
+
+  <h3>Otomatik toplanan bilgiler</h3>
+  <p>
+    Site ziyaretiniz sırasında IP adresi, tarayıcı türü, ziyaret edilen sayfalar ve
+    ziyaret zamanı gibi teknik veriler sunucu kayıtlarında tutulabilir. Bu veriler
+    sitenin güvenliği ve performansının izlenmesi amacıyla kullanılır.
+  </p>
+
+  <h2>2. Bilgileri Nasıl Kullanıyoruz</h2>
+  <ul>
+    <li>Teklif ve bilgi taleplerinize yanıt vermek</li>
+    <li>Sipariş ve sevkiyat süreçlerini yürütmek</li>
+    <li>Yasal yükümlülüklerimizi yerine getirmek</li>
+    <li>Sitenin güvenliğini sağlamak ve teknik sorunları gidermek</li>
+  </ul>
+  <p>
+    Bilgilerinizi pazarlama amacıyla üçüncü taraflara satmayız, kiralamayız veya
+    devretmeyiz.
+  </p>
+
+  <h2>3. Çerezler</h2>
+  <p>
+    Sitemizde kullanılan çerezler ve bunları nasıl yönetebileceğiniz hakkında ayrıntılı
+    bilgi için <a href="/tr/cerez-politikasi/">Çerez Politikası</a> sayfamıza bakınız.
+  </p>
+
+  <h2>4. Üçüncü Taraf Hizmetler</h2>
+  <p>
+    Site barındırma, e-posta iletimi ve trafik ölçümü gibi hizmetler için üçüncü taraf
+    sağlayıcılardan yararlanabiliriz. Bu sağlayıcılar yalnızca hizmeti sunmak için
+    gerekli verilere erişir ve kendi gizlilik politikalarına tabidir.
+  </p>
+  <p><em>DOĞRULANACAK: kullanılan analitik ve barındırma sağlayıcıları burada tek tek listelenmeli.</em></p>
+
+  <h2>5. Veri Güvenliği</h2>
+  <p>
+    Kişisel verilerinizin yetkisiz erişime, kaybolmaya veya değiştirilmeye karşı
+    korunması için idari ve teknik tedbirler alıyoruz. Site trafiği SSL/TLS ile
+    şifrelenmektedir. Ancak internet üzerinden yapılan hiçbir aktarımın %100 güvenli
+    olduğunun garanti edilemeyeceğini belirtmek isteriz.
+  </p>
+
+  <h2>6. Saklama Süresi</h2>
+  <p>
+    Form aracılığıyla ilettiğiniz bilgiler, talebinizin karşılanması ve ilgili
+    mevzuatta öngörülen zamanaşımı süreleri boyunca saklanır; sürenin sonunda
+    silinir veya anonim hâle getirilir.
+  </p>
+
+  <h2>7. Haklarınız</h2>
+  <p>
+    Kişisel verilerinize ilişkin haklarınız ve başvuru yöntemleri
+    <a href="/tr/kvkk-aydinlatma-metni/">KVKK Aydınlatma Metni</a> sayfamızda
+    ayrıntılı olarak açıklanmıştır.
+  </p>
+
+  <h2>8. Değişiklikler</h2>
+  <p>
+    Bu politikada değişiklik yapma hakkımız saklıdır. Güncellemeler bu sayfada
+    yayımlanır ve sayfanın başındaki "son güncelleme" tarihi değiştirilir.
+  </p>
+
+  <h2>9. İletişim</h2>
+  <p>
+    Gizlilik uygulamalarımızla ilgili sorularınız için:
+    <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> ·
+    <a href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a>
+  </p>
+</LegalLayout>

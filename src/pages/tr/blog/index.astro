@@ -1,0 +1,219 @@
+---
+/**
+ * Blog listesi.
+ *
+ * Yazılar içerik koleksiyonundan geliyor; taslaklar listeye girmiyor.
+ * Sıralama yayın tarihine göre, yeniden eskiye.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { breadcrumb } from '../../../lib/schema';
+import BlogKapak from '../../../components/blog/BlogKapak.astro';
+import { BLOG_KAPAKLARI } from '../../../data/blog-gorselleri';
+
+const yazilar = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+
+const crumbs = breadcrumb([
+  { name: 'Ana Sayfa', path: '/tr/' },
+  { name: 'Blog', path: '/tr/blog/' },
+]);
+
+const tarihBicimi = new Intl.DateTimeFormat('tr-TR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<BaseLayout
+  title="Ambalaj Rehberi"
+  description="Poşet ölçüsü, mikron seçimi, baskılı üretim ve şrink naylon üzerine pratik anlatımlar. Ambalaj alırken karar vermenizi kolaylaştıran yazılar."
+  schema={crumbs}
+>
+  <header class="hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="Sayfa yolu">
+        <a href="/tr/">Ana Sayfa</a>
+        <span aria-hidden="true">/</span>
+        <span>Blog</span>
+      </nav>
+
+      <h1>Ambalaj rehberi</h1>
+
+      <p class="hero__lead">
+        Ölçü, kalınlık, baskı ve malzeme kararlarını anlatan yazılar. Hepsi
+        üretimin içinden — teklif isterken neyi nasıl soracağınızı kolaylaştırmak
+        için.
+      </p>
+    </div>
+  </header>
+
+  <section class="section" aria-label="Yazılar">
+    <div class="container">
+      {
+        yazilar.length === 0 ? (
+          <p class="bos">Henüz yayınlanmış yazı yok.</p>
+        ) : (
+          <ul class="liste">
+            {yazilar.map((y) => {
+              const desen = BLOG_KAPAKLARI[y.data.slug];
+              return (
+                <li class="yazi">
+                  <a class="yazi__link" href={`/tr/blog/${y.data.slug}/`}>
+                    {desen && (
+                      <span class="yazi__foto">
+                        <BlogKapak desen={desen} />
+                      </span>
+                    )}
+
+                    <div class="yazi__govde">
+                      <time class="yazi__tarih" datetime={y.data.publishedAt.toISOString()}>
+                        {tarihBicimi.format(y.data.publishedAt)}
+                      </time>
+                      <h2 class="yazi__baslik">{y.data.title}</h2>
+                      <p class="yazi__ozet">{y.data.seoDescription}</p>
+                      <span class="yazi__devam" aria-hidden="true">
+                        Yazıyı okuyun
+                        <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+                          <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                    </div>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { padding-block: var(--space-7) var(--space-8); }
+  .section { padding-block: 0 var(--space-8); }
+
+  .crumbs {
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-6);
+  }
+
+  .crumbs a { color: var(--color-structure); text-decoration: none; min-height: auto; }
+  .crumbs a:hover { text-decoration: underline; }
+
+  .hero h1 {
+    font-size: var(--text-4xl);
+    letter-spacing: -0.03em;
+    margin-bottom: var(--space-4);
+  }
+
+  .hero__lead {
+    max-width: 62ch;
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  /* Girişi listeden ayıran çizgi listenin kendi üst kenarı: kabın iç
+     boşluğuna değil, satırların çizgileriyle aynı genişliğe oturuyor
+     (104 → 1336). Ayrı bir ayırıcıya gerek yok. */
+  .liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Kart değil, satır: liste uzadıkça kart ızgarası sayfayı ağırlaştırıyor;
+     satır düzeni tarama hızını artırıyor ve başlığa alan bırakıyor. */
+  .yazi { border-bottom: 1px solid var(--color-border); }
+
+  /* Kapak solda, metin sağda. Kapak sütunu sabit: başlıklar üç yazıda da
+     aynı noktadan başlıyor. */
+  .yazi__link {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .yazi__foto {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-surface-alt);
+    border-top: var(--cut-edge) solid transparent;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    transition: border-color var(--duration-base) var(--ease);
+  }
+
+  .yazi__link:hover .yazi__foto { border-top-color: var(--red-600); }
+
+  .yazi__foto :global(svg) { width: 100%; height: 100%; }
+
+
+  .yazi__govde { display: grid; gap: var(--space-2); align-content: start; }
+
+  .yazi__tarih {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  .yazi__baslik {
+    max-width: 24ch;
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+    color: var(--navy-900);
+    transition: color var(--duration-base) var(--ease);
+  }
+
+  .yazi__link:hover .yazi__baslik { color: var(--color-accent); }
+
+  .yazi__ozet {
+    max-width: 68ch;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+  }
+
+  .yazi__devam {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .yazi__devam svg { transition: transform var(--duration-base) var(--ease-out); }
+  .yazi__link:hover .yazi__devam svg { transform: translateX(3px); }
+
+  .bos { color: var(--color-ink-soft); }
+
+  @media (max-width: 900px) {
+    .yazi__link { grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-5); }
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: var(--text-3xl); }
+    .hero__lead { font-size: var(--text-base); }
+    .yazi__link { grid-template-columns: 1fr; gap: var(--space-4); }
+    .yazi__baslik { font-size: var(--text-xl); max-width: none; }
+  }
+</style>

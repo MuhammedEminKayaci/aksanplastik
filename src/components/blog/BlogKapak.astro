@@ -1,0 +1,201 @@
+---
+/**
+ * Blog kapakları.
+ *
+ * YÖN
+ * Kapaklar konuyu anlatan diyagram değil, malzemenin kendisi. Plastik film
+ * gözde şöyle okunur: yüzey karanlık kalır, ışığı kesik kenar yakalar,
+ * üst üste gelen tabakalar birbirini aydınlatır. Dört kapak da bu fizikten
+ * çıkıyor — karanlık stüdyoda çekilmiş film gibi.
+ *
+ * (İlk deneme çizgi diyagramdı: ızgaralı zemin üstünde ince konturlu ikonlar.
+ * Konuyu tarif ediyordu ama malzemeyi hiç anlatmıyordu ve büyütülmüş ikon
+ * gibi duruyordu. Bu sürüm ışık, derinlik ve saydamlık üzerine kurulu.)
+ *
+ * SİSTEMİ BİR ARADA TUTAN ŞEY: "ışık alan kesik kenar". Her kapakta tam bir
+ * tane biçimin kenarı ışığı yakalıyor. Logodaki işaret de uçtan görünen bir
+ * rulonun kesik kenarı; sitedeki 3px kırmızı çizginin kaynağı o. Burada aynı
+ * fikir malzemenin fiziksel özelliği olarak çiziliyor.
+ *
+ * KIRMIZI TEK YERDE. Her kapakta yalnızca bir kırmızı öğe var ve hep "karar"
+ * anlamını taşıyor: seçilen kalınlık, ölçü, en sıkı saran bant.
+ *
+ * YAZI YOK. Başlık kartın içinde, kapağın hemen altında duruyor; kapağa da
+ * yazmak aynı bilgiyi iki kez söylemek olurdu.
+ *
+ * TEKNİK: satır içi SVG, gradyan ve karışım modu var, filtre yok — sayfada
+ * dört kapak birden duruyor, filtre her birinde ayrı bir çizim katmanı açar.
+ * Ek ağ isteği yok.
+ */
+interface Props {
+  desen: 'mikron' | 'olcu' | 'baski' | 'srink';
+  class?: string;
+}
+
+const { desen: d, class: sinif } = Astro.props;
+---
+
+<svg
+  class:list={['kapak', sinif]}
+  viewBox="0 0 640 360"
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+>
+  <defs>
+    {/* Zemin: sol üstten gelen ışık. Düz lacivert kapak sayfada delik gibi
+        duruyordu; derinlik buradan geliyor. */}
+    <radialGradient id={`${d}-zemin`} cx="30%" cy="16%" r="96%">
+      <stop offset="0%" stop-color="#2a2a56" />
+      <stop offset="55%" stop-color="#171734" />
+      <stop offset="100%" stop-color="#0c0c1c" />
+    </radialGradient>
+
+    {/* Film yüzeyi: üstte ışık, altta karanlık — tabakanın hacmi bu. */}
+    <linearGradient id={`${d}-yuzey`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+    </linearGradient>
+
+    <linearGradient id={`${d}-kirmizi`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff5c5c" />
+      <stop offset="100%" stop-color="#b01010" />
+    </linearGradient>
+
+    {/* Parlama: yüzeyde kayan ışık şeridi. */}
+    <linearGradient id={`${d}-parlama`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="360" fill={`url(#${d}-zemin)`} />
+
+  {
+    d === 'mikron' && (
+      /* Üç tabaka, öne doğru kalınlaşıyor ve karanlıktan çıkıyor.
+         Öndeki kırmızı: kalınlık bir seçim, seçilen o. */
+      <g>
+        {/* Kalınlıklar 12 → 22 → 40. Önceki denemede arkadaki iki tabaka 8 ve
+            16 birimdi; kart ölçeğinde (0,45 kat) 4 ve 7 piksele düşüp saç teli
+            gibi görünüyordu — kalınlık farkı okunmuyordu. */}
+        <path
+          d="M150 140c110-26 230-26 340 0v12c-110-26-230-26-340 0z"
+          fill="#ffffff"
+          fill-opacity="0.11"
+        />
+        <path d="M150 140c110-26 230-26 340 0" stroke="#c9c9de" stroke-opacity="0.45" stroke-width="1.5" fill="none" />
+
+        <path
+          d="M110 200c140-32 280-32 420 0v22c-140-32-280-32-420 0z"
+          fill={`url(#${d}-yuzey)`}
+        />
+        <path d="M110 200c140-32 280-32 420 0" stroke="#c9c9de" stroke-opacity="0.65" stroke-width="1.75" fill="none" />
+
+        <path
+          d="M70 272c160-38 340-38 500 0v40c-160-38-340-38-500 0z"
+          fill={`url(#${d}-kirmizi)`}
+        />
+        <path d="M70 272c160-38 340-38 500 0" stroke="#ff8a8a" stroke-opacity="0.95" stroke-width="2" fill="none" />
+      </g>
+    )
+  }
+
+  {
+    d === 'olcu' && (
+      /* Yumuşak malzeme, kesin ölçü: katlanmış poşet gövdesi ve yanında
+         ince kırmızı ölçü köşebentleri. Karşıtlık yazının konusu. */
+      <g>
+        <path
+          d="M196 128h190a8 8 0 0 1 8 8l10 172a10 10 0 0 1-10 10H188a10 10 0 0 1-10-10l10-172a8 8 0 0 1 8-8z"
+          fill={`url(#${d}-yuzey)`}
+        />
+        <path
+          d="M196 128h190a8 8 0 0 1 8 8l10 172a10 10 0 0 1-10 10H188a10 10 0 0 1-10-10l10-172a8 8 0 0 1 8-8z"
+          stroke="#c9c9de"
+          stroke-opacity="0.4"
+          stroke-width="1.5"
+          fill="none"
+        />
+
+        {/* Kulplar */}
+        <path d="M236 128v-14a14 14 0 0 1 28 0v14M318 128v-14a14 14 0 0 1 28 0v14" stroke="#c9c9de" stroke-opacity="0.62" stroke-width="2.5" fill="none" />
+
+        {/* Kat yeri — ışığı yakalayan kenar, sistemin imzası */}
+        <path d="M291 128 L 307 128 L 311 318 L 291 318 Z" fill="#ffffff" fill-opacity="0.08" />
+        <path d="M291 128v190" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.5" />
+
+        <path d="M178 168c60 14 158 14 218 0" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5" fill="none" />
+
+        {/* Ölçü köşebentleri — alt köşebent 344'ten 336'ya alındı, kapağın
+            alt kenarına değiyordu. */}
+        <g stroke="#d92b2b" stroke-width="2" fill="none" stroke-linecap="round">
+          <path d="M178 336h226" />
+          <path d="M178 328v16M404 328v16" />
+          <path d="M446 128v190" />
+          <path d="M438 128h16M438 318h16" />
+        </g>
+      </g>
+    )
+  }
+
+  {
+    d === 'baski' && (
+      /* Üç mürekkep alanı üst üste; karışım modu sayesinde kesiştikleri yerde
+         gerçekten renk karışıyor. Kenarda çözünen tram noktaları. */
+      <g>
+        <g style="mix-blend-mode: screen">
+          <rect x="112" y="64" width="252" height="184" rx="10" transform="rotate(-6 238 156)" fill="#d92b2b" fill-opacity="0.62" />
+          <rect x="238" y="104" width="252" height="184" rx="10" transform="rotate(5 364 196)" fill="#4a4a85" fill-opacity="0.85" />
+          <rect x="176" y="140" width="252" height="184" rx="10" transform="rotate(-2 302 232)" fill="#c9c9de" fill-opacity="0.30" />
+        </g>
+
+        <g fill="#ffffff">
+          {Array.from({ length: 9 }, (_, sut) =>
+            Array.from({ length: 5 }, (_, sat) => (
+              <circle
+                cx={40 + sut * 22}
+                cy={272 + sat * 18}
+                r={Math.max(0.6, 4.4 - sut * 0.45)}
+                fill-opacity={Math.max(0.05, 0.34 - sut * 0.035)}
+              />
+            ))
+          )}
+        </g>
+      </g>
+    )
+  }
+
+  {
+    d === 'srink' && (
+      /* Filmin ürünü kavraması: dıştan içe sıkılaşan bantlar, en içteki
+         kırmızı ve tam oturmuş. Üzerinden geçen parlama plastiği veriyor. */
+      <g>
+        <g fill="none" stroke="#c9c9de">
+          <rect x="150" y="52" width="340" height="256" rx="40" stroke-opacity="0.08" stroke-width="1.5" />
+          <rect x="172" y="72" width="296" height="216" rx="32" stroke-opacity="0.16" stroke-width="1.5" />
+          <rect x="194" y="92" width="252" height="176" rx="26" stroke-opacity="0.3" stroke-width="1.75" />
+        </g>
+
+        <rect x="216" y="112" width="208" height="136" rx="14" fill={`url(#${d}-yuzey)`} />
+        <rect x="216" y="112" width="208" height="136" rx="14" fill="none" stroke="#c9c9de" stroke-opacity="0.45" stroke-width="1.5" />
+
+        {/* Üç ürün: ayırıcılar 0.1'de görünmüyordu, tek bir kutu gibiydi. */}
+        <path d="M285 112v136M355 112v136" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" />
+
+        <rect x="206" y="102" width="228" height="156" rx="20" fill="none" stroke="#d92b2b" stroke-width="2.5" />
+
+        {/* Parlama yalnızca ürünün üstünde: kapağın tamamına yayılınca
+            kapağın önüne cam levha konmuş gibi duruyordu. */}
+        <clipPath id={`${d}-blok`}>
+          <rect x="216" y="112" width="208" height="136" rx="14" />
+        </clipPath>
+        <path d="M180 300 L320 60 L380 60 L240 300 Z" fill={`url(#${d}-parlama)`} clip-path={`url(#${d}-blok)`} />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .kapak { display: block; width: 100%; height: 100%; }
+</style>

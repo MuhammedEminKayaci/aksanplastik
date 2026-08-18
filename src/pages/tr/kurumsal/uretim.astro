@@ -1,0 +1,404 @@
+---
+/**
+ * Üretim Tesisimiz.
+ *
+ * SAYFA MANTIĞI — alıcının tesis hakkındaki sorularını sırayla cevaplıyor:
+ *   1. Nerede, ne büyüklükte?  → başlık + rakamlar
+ *   2. Neye benziyor?          → tesisten kareler
+ *   3. Nasıl üretiliyor?       → üretim akışı
+ *   4. Burada ne çıkıyor?      → ürün grupları
+ *
+ * DİKKAT — bu sayfa uydurma riskinin en yüksek olduğu sayfa. Aşağıdaki
+ * metinlerde yalnızca şunlar var:
+ *   • Firmadan alınan rakamlar (300 ton/ay, 3.000 m², 30 çalışan)
+ *   • Eski siteden doğrulanan bilgiler (2001, Bağcılar, kendi tesisinde üretim)
+ *   • Bu ürün grubunu üretmenin zorunlu olarak içerdiği süreç adımları
+ *
+ * YAZILMAYANLAR (firmadan gelmeden eklenmemeli):
+ *   • Makine parkı: kaç ekstrüzyon hattı, kaç baskı makinesi, marka/model
+ *   • Baskı teknolojisi ve azami renk sayısı
+ *   • Sertifikalar (ISO, gıdaya uygunluk belgesi vb.)
+ *   • Vardiya düzeni, hammadde tedarik zinciri, geri dönüşüm kapasitesi
+ * Bunlar geldiğinde sayfa çok güçlenir; şişirmek yerine boş bırakıldı.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import binaSokak from '../../../assets/tesis/aksan-plaza-bagcilar-sokak.png';
+import binaGiris from '../../../assets/tesis/aksan-plaza-bagcilar-giris.png';
+import { COMPANY } from '../../../data/site';
+import { CATEGORIES } from '../../../data/navigation';
+import { aboutPage, breadcrumb } from '../../../lib/schema';
+
+const crumbs = breadcrumb([
+  { name: 'Ana Sayfa', path: '/tr/' },
+  { name: 'Kurumsal', path: '/tr/kurumsal/hakkimizda/' },
+  { name: 'Üretim Tesisimiz', path: '/tr/kurumsal/uretim/' },
+]);
+
+/*
+ * Rakam şeridi (kapasite/alan/ekip) bilinçli olarak burada YOK.
+ * O şerit Hakkımızda sayfasına ait; her sayfanın girişinde tekrar edince
+ * site şablondan çıkmış gibi görünüyordu. Bu sayfada kapasite ve alan
+ * zaten giriş cümlesinin içinde geçiyor.
+ */
+
+/**
+ * Firmadan gelen iki fotoğraf: ikisi de binanın dış cephesi.
+ *
+ * Başlıklar bilerek "üretim hattı / baskı bölümü" değil — o fotoğraflar
+ * elimizde yok ve elimizdekini olmadığı şey gibi etiketlemek, sayfanın
+ * bütün güven iddiasını çürütür. Fotoğraflar ne gösteriyorsa o yazıyor.
+ *
+ * DOĞRULANACAK: üretim salonundan, baskı ve sevkiyat bölümünden fotoğraf.
+ * Geldiğinde bu dizi büyür, ızgara 3'lüye döner (CSS'te hazır).
+ */
+const kareler = [
+  {
+    gorsel: binaSokak,
+    baslik: 'Aksan Plaza — Bağcılar',
+    alt: `Aksan Plastik Ambalaj'ın ${COMPANY.address.district}, ${COMPANY.address.city}'daki binası, sokaktan görünüş`,
+  },
+  {
+    gorsel: binaGiris,
+    baslik: 'Bina girişi',
+    alt: 'Aksan Plaza girişi ve cephedeki Aksan Plastik Ambalaj tabelası',
+  },
+];
+
+/**
+ * Üretim akışı. Numaralandırma burada gerçek bir sıra bildiriyor —
+ * adımlar birbirinin önkoşulu, süs değil.
+ */
+const adimlar = [
+  {
+    baslik: 'Hammadde',
+    metin: 'Üretim, polietilen granülün tesise girmesiyle başlıyor. Hangi cinsin kullanılacağı ürünün kullanım amacına göre belirleniyor: taşıma dayanımı, esneklik ve şeffaflık beklentisi burada ayrışıyor.',
+  },
+  {
+    baslik: 'Ekstrüzyon',
+    metin: 'Granül eritilip balon hâlinde şişirilerek film elde ediliyor. Ürünün kalınlığı — yani mikronu — bu aşamada belirleniyor; bir poşetin ne kadar yük taşıyacağını en çok bu adım tayin ediyor.',
+  },
+  {
+    baslik: 'Baskı',
+    metin: 'Baskılı ürünlerde film, müşterinin tasarımına göre basılıyor. Logolu market poşetinden baskılı taşıma çantasına kadar bu adımdan geçen tüm ürünlerde tasarım dosyası teklif aşamasında konuşuluyor.',
+  },
+  {
+    baslik: 'Kesim ve form',
+    metin: 'Film, ürünün ölçüsüne göre kesiliyor; ağız, kulp, taban ve yapıştırma gibi form işlemleri uygulanıyor. Kargo poşetindeki kilit bandı ya da çantadaki takviyeli sap bu aşamada ekleniyor.',
+  },
+  {
+    baslik: 'Kontrol',
+    metin: 'Ölçü, kalınlık ve baskı, sipariş formuyla karşılaştırılarak kontrol ediliyor. Ambalaj işinde hata sonradan düzeltilemiyor; sevkiyattan önce yakalanması gerekiyor.',
+  },
+  {
+    baslik: 'Sevkiyat',
+    metin: 'Ürünler paketlenip sevkiyata hazırlanıyor. Teslim süresi ürünün cinsine, adede ve baskı olup olmamasına göre değişiyor.',
+  },
+];
+---
+
+<BaseLayout
+  title="Üretim Tesisimiz"
+  description={`Aksan Plastik Ambalaj'ın Bağcılar'daki ${COMPANY.capacity.facilitySqm} m² üretim tesisi: aylık ${COMPANY.capacity.monthlyTons} ton kapasite, hammaddeden sevkiyata üretim akışı ve ürettiğimiz ambalaj grupları.`}
+  schema={[aboutPage('/tr/kurumsal/uretim/', 'Üretim Tesisimiz'), crumbs]}
+>
+  {/* --- 1. Nerede, ne büyüklükte --- */}
+  <header class="hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="Sayfa yolu">
+        <a href="/tr/">Ana Sayfa</a>
+        <span aria-hidden="true">/</span>
+        <a href="/tr/kurumsal/hakkimizda/">Kurumsal</a>
+        <span aria-hidden="true">/</span>
+        <span>Üretim Tesisimiz</span>
+      </nav>
+
+      <h1>Üretim Tesisimiz</h1>
+
+      <p class="hero__lead">
+        {COMPANY.address.district}, {COMPANY.address.city}'daki
+        {' '}{COMPANY.capacity.facilitySqm.toLocaleString('tr-TR')} m²'lik tesisimizde ayda
+        {' '}{COMPANY.capacity.monthlyTons} ton üretim yapıyoruz. Sipariş aldığımız ürünü
+        başka bir yerden temin etmiyoruz; hammaddeden sevkiyata kadar bütün adımlar
+        burada gerçekleşiyor.
+      </p>
+    </div>
+  </header>
+
+  {/* --- 2. Neye benziyor --- */}
+  <section class="section shots" aria-labelledby="tesis-baslik">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-head__label">Tesisten</span>
+        <h2 id="tesis-baslik">Bağcılar'daki binamız</h2>
+        <p>
+          Ambalaj alırken en çok merak edilen şey, işin gerçekten nerede
+          yapıldığı. Adresimiz {COMPANY.address.district}, {COMPANY.address.city} —
+          {' '}{COMPANY.foundingYear}'den beri aynı yerdeyiz.
+        </p>
+      </div>
+
+      <ul class="shots__grid">
+        {kareler.map((k, i) => (
+          <li class="shot">
+            <figure>
+              <div class="shot__photo">
+                <Image
+                  src={k.gorsel}
+                  alt={k.alt}
+                  widths={[560, 840, 1120]}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 92vw, 600px"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                />
+              </div>
+              <figcaption class="shot__baslik">{k.baslik}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* --- 3. Nasıl üretiliyor --- */}
+  <section class="section section--dark flow" aria-labelledby="akis-baslik">
+    <div class="container">
+      <div class="sec-head sec-head--dark flow__head">
+        <span class="sec-head__label">Üretim akışı</span>
+        <h2 id="akis-baslik">Hammaddeden sevkiyata</h2>
+        <p>
+          Bir poşetin granülden çıkıp kutulanmasına kadar geçtiği altı adım.
+          Hepsi aynı tesiste, aynı ekiple.
+        </p>
+      </div>
+
+      <ol class="steps">
+        {adimlar.map((a, i) => (
+          <li class="step">
+            <span class="step__no">{String(i + 1).padStart(2, '0')}</span>
+            <div class="step__body">
+              <h3>{a.baslik}</h3>
+              <p>{a.metin}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {/* --- 4. Burada ne çıkıyor --- */}
+  <section class="section made" aria-labelledby="urun-baslik">
+    <div class="container made__grid">
+      <div class="sec-head made__intro">
+        <span class="sec-head__label">Ürünler</span>
+        <h2 id="urun-baslik">Bu tesiste ürettiklerimiz</h2>
+        <p>
+          Yedi ürün grubunda, baskılı ve baskısız üretim yapıyoruz. Listede
+          göremediğiniz bir ambalaj için de yazabilirsiniz.
+        </p>
+      </div>
+
+      <ul class="made__list">
+        {CATEGORIES.map((c) => (
+          <li>
+            <a href={c.href}>
+              <span class="made__ad">{c.name}</span>
+              <span class="made__not">{c.blurb}</span>
+              <svg class="made__ok" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+                <path d="M9 1l4 4-4 4M13 5H1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Bölüm nefesi 96px'ten 72px'e indi: içerik seyrek kalınca sayfa
+     tasarlanmış değil, yarım kalmış gibi duruyordu. */
+  .section { padding-block: var(--space-8); }
+  .section--dark { background: var(--navy-950); }
+
+  /* --- 1. Başlık --- */
+  .hero { padding-block: var(--space-7) var(--space-8); }
+
+  .crumbs {
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-faint);
+    margin-bottom: var(--space-6);
+  }
+
+  .crumbs a { color: var(--color-structure); text-decoration: none; min-height: auto; }
+  .crumbs a:hover { text-decoration: underline; }
+
+  .hero h1 {
+    font-size: var(--text-4xl);
+    letter-spacing: -0.03em;
+    margin-bottom: var(--space-4);
+  }
+
+  .hero__lead {
+    max-width: 66ch;
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-soft);
+    padding-bottom: var(--space-7);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* --- 2. Tesisten kareler ---
+     auto-fit: şu an iki fotoğraf var, üretim salonu fotoğrafları gelince
+     üçüncü kare eklenip ızgara kendiliğinden üç sütuna dönüyor. */
+  .shots__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shot figure { margin: 0; }
+
+  /* Fotoğraflar 16:9; kadraj kırpılmasın diye kutu da 16:9. */
+  .shot__photo {
+    aspect-ratio: 16 / 9;
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-top: var(--cut-edge) solid var(--red-600);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    overflow: hidden;
+    margin-bottom: var(--space-3);
+  }
+
+  .shot__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  .shot__baslik {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+  }
+
+  /* --- 3. Üretim akışı --- */
+  .flow__head { margin-bottom: var(--space-8); }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--rule-on-dark-soft);
+  }
+
+  /* Son iki adımın altına da çizgi — iki sütunlu ızgarada alt kenar açık
+     kalmasın. */
+  .step:nth-last-child(-n + 2) { border-bottom: 1px solid var(--rule-on-dark-soft); }
+
+  /* 28px: kırmızı lacivert üzerinde 3.86:1. 18px'te bu oran yetmiyordu
+     (metin eşiği 4.5); 24px üstünde eşik 3'e düşüyor ve geçiyor.
+     Büyük numara sıra göstergesi olarak da daha net. */
+  .step__no {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--red-500);
+  }
+
+  .step h3 {
+    font-size: var(--text-lg);
+    color: var(--color-ink-invert);
+    margin-bottom: var(--space-2);
+  }
+
+  .step p {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--navy-200);
+  }
+
+  /* --- 4. Ürünler --- */
+  .made__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--space-8) var(--space-7);
+    align-items: start;
+  }
+
+  .made__intro { margin-bottom: 0; }
+  .made__intro p { max-width: 44ch; }
+
+  .made__list { margin: 0; padding: 0; list-style: none; }
+
+  .made__list a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    text-decoration: none;
+    min-height: auto;
+    transition: padding-inline-start var(--duration-base) var(--ease-out);
+  }
+
+  .made__list li:last-child a { border-bottom: 1px solid var(--color-border); }
+
+  .made__list a:hover { padding-inline-start: var(--space-3); }
+
+  .made__ad {
+    grid-column: 1;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    color: var(--navy-900);
+  }
+
+  .made__not {
+    grid-column: 1;
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+
+  .made__ok {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--color-structure);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .made__list a:hover .made__ok { transform: translateX(4px); }
+
+  /* --- Uyarlama --- */
+  @media (max-width: 1024px) {
+    .steps { grid-template-columns: 1fr; }
+    .step:nth-last-child(-n + 2) { border-bottom: 0; }
+    .step:last-child { border-bottom: 1px solid var(--rule-on-dark-soft); }
+    .made__grid { grid-template-columns: 1fr; gap: var(--space-6); }
+    .made__intro p { max-width: none; }
+  }
+
+  @media (max-width: 640px) {
+    .section { padding-block: var(--space-7); }
+    .hero h1 { font-size: var(--text-3xl); }
+    .hero__lead { font-size: var(--text-base); }
+    .shots__grid { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-3); }
+  }
+</style>

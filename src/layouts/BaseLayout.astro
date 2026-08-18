@@ -1,0 +1,71 @@
+---
+/**
+ * Tüm sayfaların tabanı. <head> sözleşmesi ve JSON-LD buradan geçer ki
+ * hiçbir sayfa eksik meta ile yayına çıkamasın.
+ */
+import SeoHead from '../components/seo/SeoHead.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+
+// Sora: başlıklar (değişken ağırlık). IBM Plex Sans: gövde, 400 ve 600.
+// Üçüncü aile yok — bütçe.
+//
+// SADECE latin + latin-ext alt kümeleri: Türkçe'nin ğ Ğ ş Ş İ harfleri
+// latin-ext'te. Paketin varsayılan girişi Kiril, Yunan ve Vietnamca
+// alt kümelerini de getiriyordu — bu sitede kullanılmayacak 88 KB.
+// IBM Plex'in @font-face tanımları styles/fonts.css'te elle yazılı;
+// gerekçesi o dosyanın başında.
+import '@fontsource-variable/sora/index.css';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+// İlk ekranda görünen metnin fontları — önceden çekilirse yazı tipi
+// değişimi (FOUT) kısalır. Hepsini değil, en kritik ikisini.
+//
+// Chrome konsolunda bu iki dosya için "preloaded but not used within a few
+// seconds" uyarısı düşüyor; ölçüldü, yanlış alarm: performance kayıtlarında
+// iki dosya da 46. ms'de preload üzerinden çekiliyor ve 48. ms'de
+// document.fonts içinde "loaded" oluyor, ikinci bir istek yok. Preload
+// kaldırılırsa istek CSS ayrıştırıldıktan sonra başlıyor (yerelde 54. ms;
+// gerçek bağlantıda arada bir tur CSS indirme süresi var). Uyarı için
+// preload'ı atmak, ölçülebilir bir kazancı görünmez bir uyarıya feda etmek
+// olurdu — kalıyor.
+import soraLatin from '@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url';
+import plexLatin from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  lang?: string;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { schema, lang = 'tr', ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <SeoHead {...seo} lang={lang} />
+    <link rel="preload" href={soraLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={plexLatin} as="font" type="font/woff2" crossorigin />
+    {schema && <JsonLd schema={schema} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">İçeriğe geç</a>
+    <Header />
+    {/* data-pagefind-body: arama dizini yalnızca asıl içeriği alsın. Yoksa
+        Pagefind tüm <body>'yi indeksliyor ve sonuç özetlerine header'daki
+        telefon/adres metni karışıyor. */}
+    <main id="main" data-pagefind-body>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
